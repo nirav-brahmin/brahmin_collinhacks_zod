@@ -10,6 +10,7 @@ before it is accepted.
 - Evidence: [`validation/REPORT.md`](validation/REPORT.md), Harbor job logs in `validation/harbor/`, mutation
   results in `validation/mutation/`, failure log in [`validation/FAILURES.md`](validation/FAILURES.md)
 - Design + model declarations: [`TECHNICAL.md`](TECHNICAL.md)
+- Solution deck (PDF): [`deck/Team-Brahmin-Innodata-Coding-Task-Factory.pdf`](deck/Team-Brahmin-Innodata-Coding-Task-Factory.pdf) · demo video: `demo/final/`
 
 ## Results
 
