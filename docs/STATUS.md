@@ -29,3 +29,4 @@
 [VERA 10:20] grading flaw found: zod package postbuild runs `biome check`; lint-only issues failed the build -> reward 0 for correct code. Grader + precheck now compile-only (zshy/tsc + stubs); tsc typecheck still enforced. Regraded saved agent patches: 5/6 "failures" were lint-only; 1 real (sonnet exclusive-keys s2 TS error). Re-running finalize.
 [SOL 11:45] judge simulation run 2 green (setup 3s, harbor 0.0/1.0, fresh factory run 653s -> new task accepted)
 [KAI 12:50] demo/walkthrough.mp4 final: live capture of real run (new task accepted, harbor nop 0.000 / oracle 1.000) + viewer + results; 3:07
+[SOL 13:40] PUSHED to https://github.com/nirav-brahmin/brahmin_collinhacks_zod (commit 29d39cd, 724 files, verified via fresh clone: 10 tasks, exec bits, base_commit; no private files)

@@ -61,7 +61,7 @@ Raw full-suite vitest JSON reports (~1.8 MB each) are not committed; each run ke
 ## Setup
 
 ```bash
-git clone <this repo> && cd innodata-task-factory
+git clone https://github.com/nirav-brahmin/brahmin_collinhacks_zod.git && cd brahmin_collinhacks_zod
 python3 -m venv .venv && source .venv/bin/activate     # any Python 3.11-3.13
 pip install -e .        # installs harbor==0.25.* and the anthropic SDK
 cp .env.example .env    # optional: add ANTHROPIC_API_KEY; otherwise the claude CLI is used

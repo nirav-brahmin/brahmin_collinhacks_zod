@@ -12,7 +12,7 @@ For each row it (1) invents a new feature for the real <code>zod</code> library,
 (<code>instruction.md</code>), the answer key (a code patch) and hidden tests, then (3) proves the question is fair:
 with no code written the tests must score <b>0.0</b> (nop), with the answer key they must score <b>1.0</b> (oracle), and
 deliberately broken answers must fail (mutants killed). Rows only become <b>accepted</b> when every check passes.</div>
-<div class="m">run 20261206-122558 · updated 13:54:46 · refreshes every 10 s · target: nop 0.0 and oracle 1.0</div>
+<div class="m">run 20261206-122558 · updated 14:01:12 · refreshes every 10 s · target: nop 0.0 and oracle 1.0</div>
 <table><thead><tr><th>Task</th><th>generate</th><th>precheck</th><th>harbor</th><th>mutation</th><th>accepted</th><th>Attempts</th><th>Feature tests</th><th>nop</th><th>oracle</th><th>Mutants killed</th></tr></thead>
 <tbody><tr><td><b>ZodObject.nullableKeys(mask?) — make selected (or all) object properties nullable</b><div class='m'>zod-object-nullable-keys · new_schema_method</div></td><td><span class="pill" style="border-color:#3fb950;color:#3fb950">done</span></td><td><span class="pill" style="border-color:#3fb950;color:#3fb950">done</span></td><td><span class="pill" style="border-color:#d29922;color:#d29922">running</span></td><td><span class="pill" style="border-color:transparent;color:transparent"></span></td><td><span class="pill" style="border-color:transparent;color:transparent"></span></td><td class='n'>1</td><td class='n'>8</td><td class='n'>–</td><td class='n'>–</td><td class='n'>–</td></tr></tbody></table>
 <pre>- `packages/treeshake/bundle-size.test.ts::zod-mini-string stays under 3448 gzipped bytes`
