@@ -1,0 +1,22 @@
+{
+  "task": "zod-array-unique",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 165.7,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique/zod-array-unique-nop-20261205-232620",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique/zod-array-unique-nop-20261205-232620/zod-array-unique__NA6Z9no/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/runs/strengthen-staged/zod-array-unique -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique --job-name zod-array-unique-nop-20261205-232620 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 110.2,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique/zod-array-unique-oracle-20261205-232905",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique/zod-array-unique-oracle-20261205-232905/zod-array-unique__aoA2zRf/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/runs/strengthen-staged/zod-array-unique -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique --job-name zod-array-unique-oracle-20261205-232905 --no-delete -y"
+  },
+  "ok": true
+}

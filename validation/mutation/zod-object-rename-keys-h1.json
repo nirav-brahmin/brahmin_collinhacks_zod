@@ -1,0 +1,100 @@
+{
+  "task": "zod-object-rename-keys-h1",
+  "mutants": 9,
+  "killed": 9,
+  "invalid_mutants": 0,
+  "killed_by_tests": 4,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "drop-continue",
+      "line": "continue;",
+      "mutated": "// continue removed",
+      "reward": 0.3077,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 9
+    },
+    {
+      "id": "m2",
+      "operator": "negate-strict-eq",
+      "line": "if (newKey === undefined) continue;",
+      "mutated": "if (newKey !== undefined) continue;",
+      "reward": 0.1538,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 11
+    },
+    {
+      "id": "m3",
+      "operator": "negate-strict-neq",
+      "line": "if (typeof newKey !== \"string\" || newKey === \"__proto__\") {",
+      "mutated": "if (typeof newKey === \"string\" || newKey === \"__proto__\") {",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \"zod/v3\"           \u2502 ./src/v3/index.ts               \u2551\n   \u2551 \"zod/v4\"           \u2502 ./src/v4/index.ts               \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m4",
+      "operator": "and-to-or",
+      "line": "if (has(shape, newKey) && !forward.has(newKey)) {",
+      "mutated": "if (has(shape, newKey) || !forward.has(newKey)) {",
+      "reward": 0.0769,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 12
+    },
+    {
+      "id": "m5",
+      "operator": "or-to-and",
+      "line": "if (typeof newKey !== \"string\" || newKey === \"__proto__\") {",
+      "mutated": "if (typeof newKey !== \"string\" && newKey === \"__proto__\") {",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \"zod/v3\"           \u2502 ./src/v3/index.ts               \u2551\n   \u2551 \"zod/v4\"           \u2502 ./src/v4/index.ts               \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m6",
+      "operator": "drop-negation",
+      "line": "if (!has(shape, oldKey)) throw new Error(`Unrecognized key: \"${oldKey}\"`);",
+      "mutated": "if (has(shape, oldKey)) throw new Error(`Unrecognized key: \"${oldKey}\"`);",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 13
+    },
+    {
+      "id": "m7",
+      "operator": "empty-string-literal",
+      "line": "if (typeof key === \"string\") {",
+      "mutated": "if (typeof key === \"\") {",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m8",
+      "operator": "return-early",
+      "line": "return renameKeys(this, mapping as any as Record<string, unknown>) as any;",
+      "mutated": "return undefined as any;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/v4/locales\"   \u2502 ./src/v4/locales/index.ts       \u2551\n   \u2551 \"zod/v4/locales/*\" \u2502 ./src/v4/locales/* (63 matches) \u2551\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Res"
+    },
+    {
+      "id": "m9",
+      "operator": "delete-statement",
+      "line": "if (has(shape, newKey) && !forward.has(newKey)) {",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n\n\u001b[7m1717\u001b[0m   const remap = (value: unknown, map: Map<string, string>, targets: Map<string, string>): unknown => {\n\u001b[7m    \u001b[0m \u001b[91m        ~~~~~\u001b[0m\n\u001b[96msrc/v4/classic/schemas.ts\u001b[0"
+    }
+  ]
+}

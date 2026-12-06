@@ -1,0 +1,37 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "brahmin/zod-number-clamp"
+version = "1.0.0"
+description = "A number transform that coerces out-of-range values to the nearest bound instead of rejecting them."
+authors = [{ name = "Team Brahmin" }]
+keywords = ["zod", "typescript", "feature", "transform_or_coercion_option"]
+
+[metadata]
+repo = "https://github.com/colinhacks/zod"
+base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
+base_tag = "v4.5.4"
+license = "MIT"
+category = "transform_or_coercion_option"
+title = "Clamp numbers into a range with .clamp(min, max)"
+difficulty = "easy"
+language = "typescript"
+test_runner = "vitest"
+generated_by = "brahmin-innodata-task-factory"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+# "no-network" needs nftables egress control that Docker Desktop kernels lack (Harbor
+# rejects the task there). Tests are proven offline separately: every precheck / mutation
+# run uses `docker run --network none`. Build-time network is only used to clone zod.
+network_mode = "public"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096

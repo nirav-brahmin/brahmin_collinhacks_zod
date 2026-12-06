@@ -1,0 +1,20 @@
+vitest exit code: 1
+{
+  "error": null,
+  "p2p_total": 2649,
+  "p2p_failed": 0,
+  "p2p_failed_sample": [],
+  "f2p_total": 7,
+  "f2p_passed": 0,
+  "f2p_failed": [
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between accepts values within inclusive bounds",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between is chainable and returns a number schema",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between params customise both issue messages",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between reports too_small and too_big issues",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between sets minValue, maxValue and JSON Schema bounds",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between throws when min is greater than max",
+    "packages/zod/src/v4/classic/tests/number-between.test.ts::between works on coerced numbers and number formats but not bigint"
+  ],
+  "reward": 0.0
+}
+reward: 0.0

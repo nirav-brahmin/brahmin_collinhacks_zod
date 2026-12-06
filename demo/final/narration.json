@@ -1,0 +1,58 @@
+[
+ {
+  "slide": "s01",
+  "narration": "Hi, we are Team Brahmin. This is our Coding Task Factory for the Innodata AI Hackathon, track one. It is an automated pipeline that turns a real open source repository into validated coding tasks for evaluating AI agents."
+ },
+ {
+  "slide": "s02",
+  "narration": "To evaluate AI coding agents you need realistic tasks. Writing them by hand is slow, static benchmarks leak into training data, and weak tests make scores meaningless. So we built a factory: a real repository goes in, and fresh feature tasks come out, each one proven valid before it ships."
+ },
+ {
+  "slide": "s03",
+  "narration": "Each task is a Harbor package. instruction dot md is the requirement, the only thing the agent sees. Here, add a clamp method to zod number schemas. The solution folder holds the reference patch. Tests hold the hidden feature tests plus fail to pass and pass to pass lists. And task dot toml pins the exact forty character base commit."
+ },
+ {
+  "slide": "s04",
+  "narration": "Harbor validates every task twice. With the nop agent the repo is untouched, so the new feature tests must fail: reward zero. With the oracle agent our patch is applied and every test passes: reward one. Any regression failure scores zero. Only tasks that hit exactly zero and one are accepted."
+ },
+ {
+  "slide": "s05",
+  "narration": "Here is the full pipeline: twelve steps, with hard gates and feedback loops. Let us walk through it in four phases."
+ },
+ {
+  "slide": "s06",
+  "narration": "First, understand: we pin zod version four point five point four, run its suite four times, and keep two thousand six hundred forty nine stable regression tests. Second, invent: Claude proposes features across six behaviour categories, and a novelty gate rejects anything that already exists upstream. Third, build: we generate the spec, the patch and hidden tests, pre-check offline in Docker, and self-repair on failure. Fourth, prove: the official Harbor matrix, then mutation testing. All from one command."
+ },
+ {
+  "video": "live",
+  "narration": "Now the proof, captured live today at twelve twenty five. One command. The factory ideates twelve candidates, keeps five novel ones, and picks a brand new feature, object nullable keys. It generates the task, passes the offline pre-check with eight feature tests, and accepts it. The real run took thirteen and a half minutes, shown here at twenty times speed. Then the official judge commands on that new task: nop scores zero point zero, and oracle, with our patch, scores one point zero."
+ },
+ {
+  "slide": "s07",
+  "narration": "Our primary set is five tasks, one per category: a new schema method, between. A new validation rule, unique. A transform, clamp. An error formatting feature, group errors by path. And a config flag for prettify error. They differ in behaviour and rules, not just names. We also ship five bonus packages, including hard and hardened tasks."
+ },
+ {
+  "slide": "s08",
+  "narration": "Every package can be inspected in our static viewer: the instruction, the reference patch as a diff, the feature tests, the mutation results and the task metadata."
+ },
+ {
+  "slide": "s09",
+  "narration": "Are the tests actually strong? We break every reference solution on purpose: flipping conditions, dropping branches, off by one errors. Seventy of seventy two broken versions are caught. The two survivors are equivalent mutants, and we document them."
+ },
+ {
+  "slide": "s10",
+  "narration": "Are the tasks fair? We gave isolated Claude Haiku and Sonnet agents only the instruction. They solved twenty one of twenty one and twenty one of twenty two, so the specs are complete. A cheating agent that edits the tests scores zero. And a generator versus solver loop hardens tasks that are too easy."
+ },
+ {
+  "slide": "s11",
+  "narration": "Judges will re-run our code, so we designed for repeatability. We simulated the judge twice from a fresh copy. Everything is pinned and tests run offline. The regression baseline is flake-proof. Every failure and fix is documented. A novelty gate checks upstream. And every AI tool we used is declared."
+ },
+ {
+  "slide": "s12",
+  "narration": "In numbers: ten Harbor packages, ten of ten passing the matrix, seventy of seventy two mutants killed, two thousand six hundred forty nine regression tests guarding every task, six categories, around eleven minutes per new task, and one command to reproduce it all."
+ },
+ {
+  "slide": "s13",
+  "narration": "Everything is in our repository: the one command pipeline, all task packages, Harbor logs, mutation results and documentation. Thank you from Team Brahmin."
+ }
+]

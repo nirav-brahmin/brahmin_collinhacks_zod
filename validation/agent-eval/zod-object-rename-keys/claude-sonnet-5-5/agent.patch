@@ -1,0 +1,109 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..b8bebb5 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,94 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Validates input under the original key names and emits output under new key names.
++   * Returns a codec; apply object modifiers (`.strict()`, `.loose()`, `.extend()`, ...) before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedObjectOutput<core.output<this>, M>, RenamedObjectOutput<core.output<this>, M>>>;
++}
++
++export type RenamedObjectOutput<O, M> = {
++  [K in keyof O as K extends keyof M ? (Exclude<M[K], undefined> extends string ? Exclude<M[K], undefined> : K) : K]: O[K];
++};
++
++const _hasOwn = (obj: object, key: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(obj, key);
++
++function _renameObject(schema: ZodObject, mapping: Record<string, string | undefined>): any {
++  const shape = schema._zod.def.shape;
++
++  // validate mapping keys
++  for (const key of Object.keys(mapping)) {
++    if (!_hasOwn(shape, key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++  }
++
++  const map: Record<string, string> = {};
++  for (const key of Object.keys(mapping)) {
++    const target = mapping[key];
++    if (target === undefined) continue;
++    map[key] = target;
++  }
++
++  // reverse mapping: new name -> original key
++  const rev: Record<string, string> = {};
++  for (const key of Object.keys(map)) {
++    const target = map[key]!;
++    if (_hasOwn(rev, target)) {
++      throw new Error(
++        `rename collision: keys "${rev[target]}" and "${key}" are both renamed to "${target}"`
++      );
++    }
++    if (_hasOwn(shape, target) && !_hasOwn(map, target)) {
++      throw new Error(`rename collision: key "${key}" is renamed to "${target}", which is an existing key`);
++    }
++    rev[target] = key;
++  }
++
++  const shapeKeys = Object.keys(shape);
++
++  const setKey = (obj: Record<string, unknown>, key: string, val: unknown) => {
++    if (key === "__proto__") {
++      Object.defineProperty(obj, key, { value: val, enumerable: true, writable: true, configurable: true });
++    } else {
++      obj[key] = val;
++    }
++  };
++
++  return codec(schema, custom<any>(), {
++    decode: (value: any) => {
++      const out: Record<string, unknown> = {};
++      for (const k of shapeKeys) {
++        if (!_hasOwn(value, k)) continue;
++        const target = _hasOwn(map, k) ? map[k]! : k;
++        setKey(out, target, value[k]);
++      }
++      for (const k of Object.keys(value)) {
++        if (_hasOwn(shape, k)) continue;
++        if (_hasOwn(rev, k)) continue; // renamed value wins over passthrough key
++        setKey(out, k, value[k]);
++      }
++      return out;
++    },
++    encode: (value: any) => {
++      const out: Record<string, unknown> = {};
++      for (const k of shapeKeys) {
++        const source = _hasOwn(map, k) ? map[k]! : k;
++        if (!_hasOwn(value, source)) continue;
++        setKey(out, k, value[source]);
++      }
++      for (const k of Object.keys(value)) {
++        if (_hasOwn(rev, k)) continue;
++        if (_hasOwn(shape, k)) continue;
++        setKey(out, k, value[k]);
++      }
++      return out as any;
++    },
++  });
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1761,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      return _renameObject(this, mapping as Record<string, string | undefined>);
++    },
+   }
+ );
+ 

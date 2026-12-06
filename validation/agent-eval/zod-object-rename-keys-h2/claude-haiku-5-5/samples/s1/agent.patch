@@ -1,0 +1,132 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..ac58265 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,102 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++// rename
++// The key `K` of an object output, as named after `.rename(M)`. Symbol keys are never renamed.
++type RenameKey<K, M> = K extends string
++  ? K extends keyof M
++    ? M[K] extends infer N extends string
++      ? string extends N
++        ? K
++        : N
++      : K
++    : K
++  : K;
++// The output of an object after `.rename(M)`: each renamed key takes its new name, and keeps its value type and optionality.
++type RenamedOutput<O, M> = util.Flatten<{ [K in keyof O as RenameKey<K, M>]: O[K] }>;
++
++function renameObjectSchema(schema: any, mapping: any): any {
++  // A plain object is an object literal or an `Object.create(null)` object.
++  const proto = typeof mapping === "object" && mapping !== null ? Object.getPrototypeOf(mapping) : undefined;
++  if (proto !== Object.prototype && proto !== null) {
++    throw new Error("Invalid input to rename: expected a plain object");
++  }
++
++  const shape: object = schema._zod.def.shape;
++  const hasKey = (obj: object, key: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(obj, key);
++
++  // original key -> new key, for each key the mapping renames
++  const renames: Record<string, string> = Object.create(null);
++  for (const key of Object.keys(mapping)) {
++    if (!hasKey(shape, key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++    const target = mapping[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(`Invalid rename target for key "${key}": expected a string other than "__proto__"`);
++    }
++    renames[key] = target;
++  }
++
++  // new key -> original key
++  const inverse: Record<string, string> = Object.create(null);
++  for (const key of Object.keys(renames)) {
++    const target = renames[key] as string;
++    // a target may reuse the name of a key that is itself renamed away (a swap is fine)
++    if (hasKey(shape, target) && !(target in renames)) {
++      throw new Error(`rename collision: "${target}" is an existing key of the shape that is not renamed`);
++    }
++    if (target in inverse) {
++      throw new Error(`rename collision: "${target}" is the new name of both "${inverse[target]}" and "${key}"`);
++    }
++    inverse[target] = key;
++  }
++
++  const define = (obj: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown): void => {
++    Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++  };
++
++  // Parsed output under the original names -> output under the new names
++  const decode = (value: any): any => {
++    const out: Record<PropertyKey, unknown> = {};
++    for (const key of Reflect.ownKeys(value)) {
++      if (!Object.prototype.propertyIsEnumerable.call(value, key)) continue;
++      if (typeof key === "string") {
++        if (key in renames) {
++          define(out, renames[key] as string, value[key]);
++          continue;
++        }
++        // a passthrough key yields to the renamed value that takes its name
++        if (key in inverse) continue;
++      }
++      define(out, key, value[key]);
++    }
++    return out;
++  };
++
++  // Value under the new names -> value under the original names, which the original schema then validates
++  const encode = (value: any): any => {
++    if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++    const out: Record<PropertyKey, unknown> = {};
++    for (const key of Reflect.ownKeys(value)) {
++      if (!Object.prototype.propertyIsEnumerable.call(value, key)) continue;
++      if (typeof key === "string") {
++        if (key in inverse) {
++          define(out, inverse[key] as string, value[key]);
++          continue;
++        }
++        // an original name is ignored in favour of the new name
++        if (key in renames) continue;
++      }
++      define(out, key, value[key]);
++    }
++    return out;
++  };
++
++  return codec(schema, custom(), { decode, encode });
++}
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1714,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Renames keys. Input is validated against the original key names, and output uses the new names.
++   * Returns a codec, so apply `.strict()`, `.loose()`, `.extend()` and similar before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedOutput<core.output<this>, M>, RenamedOutput<core.output<this>, M>>>;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1777,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping: any): any {
++      return renameObjectSchema(this, mapping);
++    },
+   }
+ );
+ 

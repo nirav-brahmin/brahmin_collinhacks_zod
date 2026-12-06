@@ -1,0 +1,70 @@
+{
+  "task": "zod-group-errors-by-path",
+  "mutants": 6,
+  "killed": 6,
+  "invalid_mutants": 0,
+  "killed_by_tests": 4,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "swap-push-shift",
+      "line": "node<U[]>(result, toDotPath(issue.path), () => []).push(mapper(issue));",
+      "mutated": "node<U[]>(result, toDotPath(issue.path), () => []).unshift(mapper(issue));",
+      "reward": 0.75,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 2
+    },
+    {
+      "id": "m2",
+      "operator": "issue-message-to-code",
+      "line": "mapper = (issue: $ZodIssue) => issue.message as U",
+      "mutated": "mapper = (issue: $ZodIssue) => issue.code as U",
+      "reward": 0.25,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 6
+    },
+    {
+      "id": "m3",
+      "operator": "naive-path-format",
+      "line": "node<U[]>(result, toDotPath(issue.path), () => []).push(mapper(issue));",
+      "mutated": "node<U[]>(result, issue.path.join('.'), () => []).push(mapper(issue));",
+      "reward": 0.75,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 2
+    },
+    {
+      "id": "m4",
+      "operator": "ignore-mapper",
+      "line": "node<U[]>(result, toDotPath(issue.path), () => []).push(mapper(issue));",
+      "mutated": "node<U[]>(result, toDotPath(issue.path), () => []).push((issue as any).message);",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m5",
+      "operator": "return-early",
+      "line": "return result;",
+      "mutated": "return undefined as any;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 8
+    },
+    {
+      "id": "m6",
+      "operator": "delete-statement",
+      "line": "mapper = (issue: $ZodIssue) => issue.message as U",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    }
+  ]
+}

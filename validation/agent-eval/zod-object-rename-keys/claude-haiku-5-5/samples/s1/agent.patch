@@ -1,0 +1,109 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..954c1e5 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,11 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++/** Output of an object after `.rename()`: each key `K` present in `M` is replaced by `M[K]`. */
++type RenamedObjectOutput<O, M> = util.Flatten<{
++  [K in keyof O as K extends keyof M ? M[K] & PropertyKey : K]: O[K];
++}>;
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1534,6 +1539,17 @@ export interface ZodObject<
+   shape: Shape;
+ 
+   keyof(): ZodEnum<util.ToEnum<keyof Shape & string>>;
++
++  /**
++   * Rename keys. Input is validated against the original key names; output uses the new names.
++   * Apply object modifiers such as `.strict()`, `.loose()` or `.extend()` before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<RenamedObjectOutput<core.output<this>, M>, RenamedObjectOutput<core.output<this>, M>>
++  >;
+   /** Define a schema to validate all unrecognized keys. This overrides the existing strict/loose behavior. */
+   catchall<T extends core.SomeType>(schema: T): ZodObject<Shape, core.$catchall<T>>;
+ 
+@@ -1673,6 +1689,74 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      const shape: Record<string, unknown> = this._zod.def.shape;
++      const hasOwn = (obj: object, key: string) => Object.prototype.hasOwnProperty.call(obj, key);
++      const source = mapping as Record<string, string | undefined>;
++
++      // original key -> new key, for renamed keys only
++      const renames = new Map<string, string>();
++      for (const key of Object.keys(source)) {
++        if (!hasOwn(shape, key)) {
++          throw new Error(`Unrecognized key: "${key}"`);
++        }
++        const next = source[key];
++        if (next !== undefined) {
++          renames.set(key, next);
++        }
++      }
++
++      // Every shape key must end up under a distinct name.
++      const finalNames = new Map<string, string>(); // new key -> original key
++      for (const key of Object.keys(shape)) {
++        const name = renames.get(key) ?? key;
++        const other = finalNames.get(name);
++        if (other !== undefined) {
++          throw new Error(`rename collision: "${other}" and "${key}" both map to "${name}"`);
++        }
++        finalNames.set(name, key);
++      }
++
++      const renamedTargets = new Set(renames.values());
++
++      const decode = (value: Record<string, unknown>): Record<string, unknown> => {
++        const out: Record<string, unknown> = {};
++        for (const key of Object.keys(value)) {
++          if (hasOwn(shape, key)) {
++            out[renames.get(key) ?? key] = value[key];
++          } else if (!renamedTargets.has(key)) {
++            // passthrough key; a passthrough key shadowed by a renamed key is dropped
++            out[key] = value[key];
++          }
++        }
++        return out;
++      };
++
++      const encode = (input: unknown): unknown => {
++        // leave non-objects alone so the original object schema reports the invalid type
++        if (typeof input !== "object" || input === null || Array.isArray(input)) {
++          return input;
++        }
++        const value = input as Record<string, unknown>;
++        const out: Record<string, unknown> = {};
++        for (const key of Object.keys(value)) {
++          // renamed names are restored below; original names of renamed keys are not valid here
++          if (renamedTargets.has(key) || renames.has(key)) continue;
++          out[key] = value[key];
++        }
++        renames.forEach((next, original) => {
++          if (hasOwn(value, next)) {
++            out[original] = value[next];
++          }
++        });
++        return out;
++      };
++
++      return codec(this as any, custom<any>(), {
++        decode: (value: any) => decode(value),
++        encode: (value: any) => encode(value),
++      }) as any;
++    },
+   }
+ );
+ 

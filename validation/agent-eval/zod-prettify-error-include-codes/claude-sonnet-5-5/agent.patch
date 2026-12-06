@@ -1,0 +1,32 @@
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4..db8952c 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -530,14 +530,25 @@ export function toDotPath(_path: readonly (string | number | symbol | StandardSc
+   return segs.join("");
+ }
+ 
+-export function prettifyError(error: StandardSchemaV1.FailureResult): string {
++export interface PrettifyErrorOptions {
++  /** Append each issue's `code` (e.g. `[too_small]`) to its message line. Defaults to `false`. */
++  includeCodes?: boolean;
++}
++
++export function prettifyError(error: StandardSchemaV1.FailureResult, options?: PrettifyErrorOptions): string {
++  const includeCodes = options?.includeCodes === true;
+   const lines: string[] = [];
+   // sort by path length
+   const issues = [...error.issues].sort((a, b) => (a.path ?? []).length - (b.path ?? []).length);
+ 
+   // Process each issue
+   for (const issue of issues) {
+-    lines.push(`✖ ${issue.message}`);
++    const code = (issue as { code?: unknown }).code;
++    if (includeCodes && typeof code === "string" && code.length > 0) {
++      lines.push(`✖ ${issue.message} [${code}]`);
++    } else {
++      lines.push(`✖ ${issue.message}`);
++    }
+     if (issue.path?.length) lines.push(`  → at ${toDotPath(issue.path)}`);
+   }
+ 

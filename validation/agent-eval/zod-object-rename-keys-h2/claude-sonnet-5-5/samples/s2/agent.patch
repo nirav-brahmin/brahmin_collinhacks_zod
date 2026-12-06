@@ -1,0 +1,103 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..4a58295 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,77 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++/** Output type of an object after applying a rename mapping. */
++export type RenamedOutput<O, M> = {
++  [K in keyof O as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: O[K];
++};
++
++function _renameObject(schema: any, mapping: any): any {
++  const proto = mapping === null || typeof mapping !== "object" ? undefined : Object.getPrototypeOf(mapping);
++  if (mapping === null || typeof mapping !== "object" || !(proto === Object.prototype || proto === null)) {
++    throw new Error("Invalid input to rename: expected a plain object");
++  }
++  const shape = schema._zod.def.shape;
++  const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
++  const forward = new Map<string, string>(); // original -> new
++  for (const key of Object.keys(mapping)) {
++    if (!has(shape, key)) throw new Error(`Unrecognized key: "${key}"`);
++    const target = mapping[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(`Invalid rename target for key "${key}": expected a string other than "__proto__"`);
++    }
++    forward.set(key, target);
++  }
++  const inverse = new Map<string, string>(); // new -> original
++  for (const [orig, target] of forward) {
++    if (inverse.has(target)) throw new Error(`rename collision: multiple keys map to "${target}"`);
++    if (has(shape, target) && !forward.has(target)) {
++      throw new Error(`rename collision: "${target}" is already a key of the object`);
++    }
++    inverse.set(target, orig);
++  }
++
++  const set = (o: any, k: string | symbol, v: unknown) =>
++    Object.defineProperty(o, k, { value: v, enumerable: true, writable: true, configurable: true });
++
++  return codec(schema, custom(), {
++    decode: (value: any) => {
++      const out: any = {};
++      for (const key of Reflect.ownKeys(value)) {
++        if (typeof key === "symbol") {
++          set(out, key, value[key]);
++        } else if (forward.has(key)) {
++          set(out, forward.get(key)!, value[key]);
++        } else if (inverse.has(key)) {
++          // passthrough key colliding with a rename target: renamed value wins
++          continue;
++        } else {
++          set(out, key, value[key]);
++        }
++      }
++      return out;
++    },
++    encode: (value: any) => {
++      if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
++      const out: any = {};
++      for (const key of Reflect.ownKeys(value)) {
++        if (typeof key === "symbol") {
++          set(out, key, value[key]);
++        } else if (inverse.has(key)) {
++          set(out, inverse.get(key)!, value[key]);
++        } else if (forward.has(key)) {
++          // original name of a renamed key: ignored when encoding
++          continue;
++        } else {
++          set(out, key, value[key]);
++        }
++      }
++      return out;
++    },
++  } as any);
++}
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1534,6 +1605,10 @@ export interface ZodObject<
+   shape: Shape;
+ 
+   keyof(): ZodEnum<util.ToEnum<keyof Shape & string>>;
++  /** Validate under the original key names and emit output under new names. Returns a codec; apply object modifiers first. */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedOutput<core.output<this>, M>, RenamedOutput<core.output<this>, M>>>;
+   /** Define a schema to validate all unrecognized keys. This overrides the existing strict/loose behavior. */
+   catchall<T extends core.SomeType>(schema: T): ZodObject<Shape, core.$catchall<T>>;
+ 
+@@ -1634,6 +1709,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     keyof() {
+       return _enum(Object.keys(this._zod.def.shape));
+     },
++    rename(mapping: any): any {
++      return _renameObject(this, mapping);
++    },
+     catchall(catchall) {
+       return this.clone({ ...this._zod.def, catchall: catchall as any });
+     },

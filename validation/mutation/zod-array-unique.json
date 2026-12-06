@@ -1,0 +1,100 @@
+{
+  "task": "zod-array-unique",
+  "mutants": 9,
+  "killed": 8,
+  "invalid_mutants": 0,
+  "killed_by_tests": 7,
+  "kill_rate": 0.889,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "swap-push-shift",
+      "line": "inst._zod.onattach.push((inst) => {",
+      "mutated": "inst._zod.onattach.unshift((inst) => {",
+      "reward": 1.0,
+      "killed": false,
+      "killed_by": null,
+      "failing_tests": 0
+    },
+    {
+      "id": "m2",
+      "operator": "drop-continue",
+      "line": "continue;",
+      "mutated": "// continue removed",
+      "reward": 0.2727,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 8
+    },
+    {
+      "id": "m3",
+      "operator": "negate-strict-eq",
+      "line": "if (first === undefined) {",
+      "mutated": "if (first !== undefined) {",
+      "reward": 0.2727,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 8
+    },
+    {
+      "id": "m4",
+      "operator": "lt-to-lte",
+      "line": "for (let i = 0; i < input.length; i++) {",
+      "mutated": "for (let i = 0; i <= input.length; i++) {",
+      "reward": 0.9091,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m5",
+      "operator": "true-to-false",
+      "line": "if (inst._zod.bag.uniqueItems) (json as any).uniqueItems = true;",
+      "mutated": "if (inst._zod.bag.uniqueItems) (json as any).uniqueItems = false;",
+      "reward": 0.9091,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m6",
+      "operator": "off-by-one",
+      "line": "for (let i = 0; i < input.length; i++) {",
+      "mutated": "for (let i = 1; i < input.length; i++) {",
+      "reward": 0.2727,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 8
+    },
+    {
+      "id": "m7",
+      "operator": "drop-negation",
+      "line": "continue: !def.abort,",
+      "mutated": "continue: def.abort,",
+      "reward": 0.8182,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 2
+    },
+    {
+      "id": "m8",
+      "operator": "empty-string-literal",
+      "line": "check: \"unique\",",
+      "mutated": "check: \"\",",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Resolved build paths:\n   \u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2564\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n   \u2551 Location \u2502 Resolved path \u2551\n   \u255f\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2562\n   \u2551 "
+    },
+    {
+      "id": "m9",
+      "operator": "delete-statement",
+      "line": "$ZodCheck.init(inst, def);",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 11
+    }
+  ]
+}

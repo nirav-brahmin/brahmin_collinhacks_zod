@@ -1,0 +1,130 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..245d383 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1469,6 +1469,8 @@ export interface ZodArray<T extends core.SomeType = core.$ZodType>
+   nonempty(params?: string | core.$ZodCheckMinLengthParams): this;
+   max(maxLength: number, params?: string | core.$ZodCheckMaxLengthParams): this;
+   length(len: number, params?: string | core.$ZodCheckLengthEqualsParams): this;
++  /** Rejects arrays whose parsed items are not unique (SameValueZero, like `Set`). */
++  unique(params?: string | core.$ZodCheckUniqueParams): this;
+ 
+   unwrap(): T;
+   "~standard": ZodStandardSchemaWithJSON<this>;
+@@ -1496,6 +1498,9 @@ export const ZodArray: core.$constructor<ZodArray> = /*@__PURE__*/ core.$constru
+     length(n, params) {
+       return this.check(checks.length(n, params));
+     },
++    unique(params) {
++      return this.check(core._unique(params));
++    },
+     unwrap() {
+       return this.element;
+     },
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d4..09ec6b5 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1018,6 +1018,15 @@ export function _maxLength(
+   return ch;
+ }
+ 
++export type $ZodCheckUniqueParams = CheckParams<checks.$ZodCheckUnique, "when">;
++// @__NO_SIDE_EFFECTS__
++export function _unique(params?: string | $ZodCheckUniqueParams): checks.$ZodCheckUnique<readonly unknown[]> {
++  return new checks.$ZodCheckUnique({
++    check: "unique",
++    ...util.normalizeParams(params),
++  });
++}
++
+ export type $ZodCheckMinLengthParams = CheckParams<checks.$ZodCheckMinLength, "minimum" | "when">;
+ // @__NO_SIDE_EFFECTS__
+ export function _minLength(
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c..0c59071 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -698,6 +698,62 @@ export const $ZodCheckMinLength: core.$constructor<$ZodCheckMinLength> = /*@__PU
+   }
+ );
+ 
++//////////////////////////////////
++/////    $ZodCheckUnique     /////
++//////////////////////////////////
++export interface $ZodCheckUniqueDef extends $ZodCheckDef {
++  check: "unique";
++}
++
++export interface $ZodCheckUniqueInternals<T extends readonly unknown[] = readonly unknown[]>
++  extends $ZodCheckInternals<T> {
++  def: $ZodCheckUniqueDef;
++  issc: errors.$ZodIssueCustom;
++}
++
++export interface $ZodCheckUnique<T extends readonly unknown[] = readonly unknown[]> extends $ZodCheck<T> {
++  _zod: $ZodCheckUniqueInternals<T>;
++}
++
++const _uniqueDefaultError = (): string => "Array items must be unique";
++
++export const $ZodCheckUnique: core.$constructor<$ZodCheckUnique> = /*@__PURE__*/ core.$constructor(
++  "$ZodCheckUnique",
++  (inst, def) => {
++    $ZodCheck.init(inst, def);
++
++    inst._zod.def.error ??= _uniqueDefaultError as any;
++
++    inst._zod.onattach.push((inst) => {
++      inst._zod.bag.uniqueItems = true;
++    });
++
++    inst._zod.check = (payload) => {
++      const input = payload.value;
++      if (!Array.isArray(input) || input.length < 2) return;
++      // `Map` keys use SameValueZero: NaN equals NaN, +0 equals -0, objects compare by reference.
++      const seen = new Map<unknown, number>();
++      for (let i = 0; i < input.length; i++) {
++        const item = input[i];
++        const first = seen.get(item);
++        if (first === undefined) {
++          // Stored values are indices, so `undefined` always means "not seen yet".
++          seen.set(item, i);
++          continue;
++        }
++        payload.issues.push({
++          code: "custom",
++          path: [i],
++          params: { duplicateOf: first },
++          input: item,
++          inst,
++          continue: !def.abort,
++        });
++      }
++    };
++  }
++);
++
+ /////////////////////////////////////
+ /////    $ZodCheckLengthEquals    /////
+ /////////////////////////////////////
+@@ -1291,6 +1347,7 @@ export type $ZodChecks =
+   | $ZodCheckMaxLength
+   | $ZodCheckMinLength
+   | $ZodCheckLengthEquals
++  | $ZodCheckUnique
+   | $ZodCheckStringFormat
+   | $ZodCheckProperty
+   | $ZodCheckMimeType
+diff --git a/packages/zod/src/v4/core/json-schema-processors.ts b/packages/zod/src/v4/core/json-schema-processors.ts
+index e69f907..2ea0084 100644
+--- a/packages/zod/src/v4/core/json-schema-processors.ts
++++ b/packages/zod/src/v4/core/json-schema-processors.ts
+@@ -289,6 +289,7 @@ export const arrayProcessor: Processor<schemas.$ZodArray> = (schema, ctx, _json,
+     ...params,
+     path: [...params.path, "items"],
+   });
++  if (schema._zod.bag.uniqueItems === true) json.uniqueItems = true;
+ };
+ 
+ // Transform and catch set `optin = "optional"` at runtime so the parser lets them observe an

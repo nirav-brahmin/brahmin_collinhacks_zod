@@ -1,0 +1,22 @@
+{
+  "task": "zod-object-exclusive-keys",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 128.7,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys/zod-object-exclusive-keys-nop-20261206-103920",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys/zod-object-exclusive-keys-nop-20261206-103920/zod-object-exclusive-keys__gAVgaKq/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-object-exclusive-keys -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys --job-name zod-object-exclusive-keys-nop-20261206-103920 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 131.2,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys/zod-object-exclusive-keys-oracle-20261206-104129",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys/zod-object-exclusive-keys-oracle-20261206-104129/zod-object-exclusive-keys__TNgE3sn/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-object-exclusive-keys -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys --job-name zod-object-exclusive-keys-oracle-20261206-104129 --no-delete -y"
+  },
+  "ok": true
+}

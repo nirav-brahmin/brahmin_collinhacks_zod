@@ -1,0 +1,11 @@
+[
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename emits output under new key names with matching types",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename handles optional absent keys and defaults",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename keeps original key names in strict-mode issues",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename on loose objects passes unknown keys through and the renamed value wins",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename preserves shape key order",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename supports encoding back to original key names",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename throws on unknown keys and collisions at definition time",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename validates input against original key names",
+ "packages/zod/src/v4/classic/tests/object-rename.test.ts::rename works with async field refinements"
+]

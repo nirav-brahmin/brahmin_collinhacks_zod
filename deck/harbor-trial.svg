@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="aGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="40" y="64" font-size="34" font-weight="700" fill="#111827">Inside one Harbor trial: how a task is graded</text>
+  <text x="40" y="100" font-size="19" fill="#4B5563">Harbor 0.25 · container = zod @ base commit · same verifier for every agent</text>
+
+  <!-- Arrows -->
+  <g stroke="#6B7280" stroke-width="2.5" fill="none" marker-end="url(#aGrey)">
+    <path d="M290,430 H336"/>
+    <path d="M650,430 H696"/>
+    <path d="M1240,700 H1306"/>
+  </g>
+
+  <!-- 1 Build environment -->
+  <g>
+    <rect x="40" y="290" width="250" height="280" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="62" y="328" font-size="17" font-weight="600" fill="#9CA3AF">01</text>
+    <text x="62" y="362" font-size="22" font-weight="700" fill="#111827">Build env</text>
+    <text x="62" y="396" font-size="18" fill="#4B5563">environment/</text>
+    <text x="62" y="420" font-size="18" fill="#4B5563">Dockerfile</text>
+    <text x="62" y="458" font-size="18" fill="#4B5563">node 24 · pnpm</text>
+    <text x="62" y="482" font-size="18" fill="#4B5563">zod @ base commit,</text>
+    <text x="62" y="506" font-size="18" fill="#4B5563">installed + built</text>
+  </g>
+
+  <!-- 2 Agent -->
+  <g>
+    <rect x="340" y="200" width="310" height="460" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="360" y="234" font-size="17" font-weight="600" fill="#9CA3AF">02</text>
+    <text x="400" y="234" font-size="22" font-weight="700" fill="#111827">Agent acts on repo</text>
+
+    <rect x="360" y="256" width="270" height="116" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <text x="380" y="290" font-size="20" font-weight="700" fill="#111827">nop</text>
+    <text x="380" y="322" font-size="18" fill="#4B5563">does nothing:</text>
+    <text x="380" y="346" font-size="18" fill="#4B5563">repo untouched</text>
+
+    <rect x="360" y="388" width="270" height="116" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <text x="380" y="422" font-size="20" font-weight="700" fill="#111827">oracle</text>
+    <text x="380" y="454" font-size="18" fill="#4B5563">solve.sh →</text>
+    <text x="380" y="478" font-size="18" fill="#4B5563">git apply solution.patch</text>
+
+    <rect x="360" y="520" width="270" height="116" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="380" y="554" font-size="20" font-weight="700" fill="#312E81">real agent</text>
+    <text x="380" y="586" font-size="18" fill="#3730A3">Haiku / Sonnet 5.5</text>
+    <text x="380" y="610" font-size="18" fill="#3730A3">reads instruction.md</text>
+  </g>
+
+  <!-- 3 test.sh verifier -->
+  <g>
+    <rect x="700" y="140" width="540" height="620" rx="18" fill="#FFFFFF" stroke="#4338CA" stroke-width="2.5"/>
+    <text x="722" y="180" font-size="17" font-weight="600" fill="#9CA3AF">03</text>
+    <text x="762" y="180" font-size="22" font-weight="700" fill="#111827">/tests/test.sh</text>
+    <text x="924" y="180" font-size="18" fill="#4B5563">verifier, runs after the agent</text>
+
+    <!-- step a: anti-tamper -->
+    <rect x="720" y="204" width="500" height="92" rx="12" fill="#EEF2FF" stroke="#4338CA" stroke-width="2"/>
+    <circle cx="756" cy="250" r="18" fill="#4338CA"/>
+    <text x="756" y="256" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+    <text x="790" y="242" font-size="21" font-weight="700" fill="#312E81">Restore base commit</text>
+    <text x="790" y="272" font-size="18" fill="#3730A3">tests + configs reset; stray tests deleted</text>
+    <rect x="1084" y="220" width="122" height="26" rx="13" fill="#4338CA"/>
+    <text x="1145" y="239" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANTI-TAMPER</text>
+
+    <!-- step b -->
+    <rect x="720" y="316" width="500" height="92" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <circle cx="756" cy="362" r="18" fill="#6B7280"/>
+    <text x="756" y="368" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+    <text x="790" y="354" font-size="21" font-weight="700" fill="#111827">Copy hidden tests</text>
+    <text x="790" y="384" font-size="18" fill="#4B5563">feature tests (fail_to_pass) into the repo</text>
+
+    <!-- step c -->
+    <rect x="720" y="428" width="500" height="92" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <circle cx="756" cy="474" r="18" fill="#6B7280"/>
+    <text x="756" y="480" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+    <text x="790" y="466" font-size="21" font-weight="700" fill="#111827">Rebuild zod</text>
+    <text x="790" y="496" font-size="18" fill="#4B5563">time-boxed at 300 s</text>
+
+    <!-- step d -->
+    <rect x="720" y="540" width="500" height="92" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <circle cx="756" cy="586" r="18" fill="#6B7280"/>
+    <text x="756" y="592" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+    <text x="790" y="578" font-size="21" font-weight="700" fill="#111827">Run vitest once</text>
+    <text x="790" y="608" font-size="18" fill="#4B5563">full suite, JSON reporter, 900 s cap</text>
+
+    <!-- step e -->
+    <rect x="720" y="652" width="500" height="92" rx="12" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="1.5"/>
+    <circle cx="756" cy="698" r="18" fill="#6B7280"/>
+    <text x="756" y="704" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+    <text x="790" y="690" font-size="21" font-weight="700" fill="#111827">grade.py</text>
+    <text x="790" y="720" font-size="18" fill="#4B5563">applies the reward rule</text>
+
+    <!-- step connectors -->
+    <g stroke="#9CA3AF" stroke-width="2">
+      <path d="M756,296 V316"/>
+      <path d="M756,408 V428"/>
+      <path d="M756,520 V540"/>
+      <path d="M756,632 V652"/>
+    </g>
+  </g>
+
+  <!-- Expected rewards -->
+  <g>
+    <rect x="1310" y="140" width="250" height="240" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="1330" y="176" font-size="20" font-weight="700" fill="#111827">Expected reward</text>
+
+    <text x="1330" y="222" font-size="18" fill="#4B5563">nop</text>
+    <rect x="1470" y="202" width="70" height="28" rx="14" fill="#15803D"/>
+    <text x="1505" y="222" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">0.0</text>
+
+    <text x="1330" y="266" font-size="18" fill="#4B5563">oracle</text>
+    <rect x="1470" y="246" width="70" height="28" rx="14" fill="#15803D"/>
+    <text x="1505" y="266" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">1.0</text>
+
+    <text x="1330" y="310" font-size="18" fill="#4B5563">real agent</text>
+    <rect x="1460" y="290" width="90" height="28" rx="14" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="1505" y="310" font-size="14" font-weight="700" fill="#4338CA" text-anchor="middle">measured</text>
+
+    <text x="1330" y="352" font-size="17" fill="#4338CA">1.0 → task gets hardened</text>
+  </g>
+
+  <!-- 4 reward.txt -->
+  <g>
+    <rect x="1310" y="400" width="250" height="360" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="3"/>
+    <text x="1330" y="436" font-size="17" font-weight="600" fill="#15803D">04</text>
+    <text x="1370" y="436" font-size="22" font-weight="700" fill="#14532D">reward.txt</text>
+    <text x="1330" y="466" font-size="17" fill="#166534">/logs/verifier/</text>
+    <line x1="1330" y1="486" x2="1540" y2="486" stroke="#BBF7D0" stroke-width="2"/>
+
+    <text x="1330" y="520" font-size="18" fill="#14532D">Any regression test</text>
+    <text x="1330" y="544" font-size="18" fill="#14532D">(pass_to_pass) fails</text>
+    <text x="1330" y="582" font-size="26" font-weight="800" fill="#14532D">→ 0.0</text>
+    <line x1="1330" y1="606" x2="1540" y2="606" stroke="#BBF7D0" stroke-width="2"/>
+
+    <text x="1330" y="640" font-size="18" fill="#14532D">Otherwise</text>
+    <text x="1330" y="676" font-size="22" font-weight="800" fill="#14532D">passed ÷ total</text>
+    <text x="1330" y="704" font-size="18" fill="#14532D">feature tests</text>
+    <text x="1330" y="728" font-size="18" fill="#14532D">(fail_to_pass)</text>
+  </g>
+
+  <!-- Footer -->
+  <line x1="40" y1="800" x2="1560" y2="800" stroke="#E5E7EB" stroke-width="1.5"/>
+  <rect x="40" y="832" width="122" height="26" rx="13" fill="#4338CA"/>
+  <text x="101" y="851" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">ANTI-TAMPER</text>
+  <text x="178" y="852" font-size="19" fill="#4B5563">Restore runs first, so an agent cannot weaken the regression suite to raise its reward. A reward is always written.</text>
+</svg>

@@ -1,0 +1,9 @@
+[
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::collapses internal whitespace runs to a single space",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::handles empty and whitespace-only strings",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::is chainable with other transforms",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::later checks validate the collapsed value",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::removes leading and trailing whitespace",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::standalone z.collapseWhitespace() check works with .check()",
+ "packages/zod/src/v4/classic/tests/collapse-whitespace.test.ts::treats tabs, newlines and other whitespace as whitespace"
+]

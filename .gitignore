@@ -1,0 +1,26 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+workspace/
+runs/
+jobs/
+.DS_Store
+innodata-hackathon-pack/
+innodata-hackathon-pack.zip
+validation/raw/
+
+# raw full-suite vitest reports (~1.8 MB each); summarized in grade.json / result.json, reproducible via harbor run
+validation/**/vitest.json
+demo/build/
+
+# private planning material (event links, team contacts, internal plan): not part of the submission
+docs/hackathon/
+CLAUDE.md
+
+# only the final narrated+captioned demo video is shipped
+demo/final/Brahmin-Coding-Task-Factory-demo-captioned.mp4
+demo/final/Brahmin-Coding-Task-Factory-demo-voice-Samantha.mp4
+demo/final/build/
+demo/live/
+demo/walkthrough.mp4

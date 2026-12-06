@@ -1,0 +1,14 @@
+{
+  "task": "zod-object-rename-keys-h1",
+  "model": "claude-sonnet-5-5",
+  "samples": 3,
+  "graded": 3,
+  "rewards": [
+    1.0,
+    1.0,
+    1.0
+  ],
+  "mean_reward": 1.0,
+  "solve_rate": 1.0,
+  "errors": []
+}

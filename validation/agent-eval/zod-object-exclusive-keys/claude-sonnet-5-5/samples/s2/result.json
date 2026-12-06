@@ -1,0 +1,16 @@
+{
+  "task": "zod-object-exclusive-keys",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 90.4,
+  "patch_lines": 151,
+  "reward": 0.0,
+  "status": "graded",
+  "note": "agent patch does not build: build failed:\n\u00bb  Skipping cleanup of declarationDir as it contains source files\n\u00bb  Building CJS... (rewriting .ts -> .cjs/.d.cts)\n\u00bb  Found 1 error(s) and 0 warning(s)\n\u001b[96msrc/v4/core/checks.ts\u001b[0m:\u001b[93m1174\u001b[0m:\u001b[93m29\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS2345: \u001b[0mArgument of type '{ code: \"exclusive_keys\"",
+  "regraded_from": {
+    "reward": 0.0,
+    "note": "agent patch does not build: build failed:\n  Types of property 'input' are incompatible.\n    Type 'object' is not assignable to type 'Record<string, unknown>'.\n      Index signature for type 'string' is missing in type '{}'.\n\n\u001b[7m1174\u001b[0m         payload.issues.push({\n\u001b[7m    \u001b[0m \u001b[91m                            ~\u001b[0m\n\u001b[7m1175"
+  }
+}

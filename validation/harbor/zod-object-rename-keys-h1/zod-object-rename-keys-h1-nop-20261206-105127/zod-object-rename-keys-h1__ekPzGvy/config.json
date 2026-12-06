@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-object-rename-keys-h1"
+    },
+    "trial_name": "zod-object-rename-keys-h1__ekPzGvy",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1/zod-object-rename-keys-h1-nop-20261206-105127",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "190e3b57-25cc-4fe6-8c7e-1b9e9c3ff825"
+}

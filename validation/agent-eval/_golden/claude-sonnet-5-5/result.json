@@ -1,0 +1,15 @@
+{
+  "task": "_golden",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 22.3,
+  "patch_lines": 59,
+  "reward": 1.0,
+  "status": "graded",
+  "f2p_passed": 7,
+  "f2p_total": 7,
+  "regressions": 0,
+  "failed_feature_tests": []
+}

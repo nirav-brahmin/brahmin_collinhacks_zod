@@ -1,0 +1,105 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..a71e712 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Rename keys. The returned codec validates input under the original key names and emits output under the new names.
++   * Apply object modifiers such as `.strict()`, `.loose()` and `.extend()` before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedObjectOutput<this["_zod"]["output"], M>, RenamedObjectOutput<this["_zod"]["output"], M>>>;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,9 +1681,85 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping: any) {
++      return renameObject(this, mapping);
++    },
+   }
+ );
+ 
++/**
++ * The output of an object after renaming keys: each key `K` in `M` with a string value is replaced by `M[K]`.
++ * Value types and optionality are kept, and the result is a single flattened object type.
++ */
++export type RenamedObjectOutput<Output, M> = util.Flatten<{
++  [K in keyof Output as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: Output[K];
++}>;
++
++function defineOwn(target: any, key: PropertyKey, value: unknown): void {
++  Object.defineProperty(target, key, { value, writable: true, enumerable: true, configurable: true });
++}
++
++// Builds the codec returned by `.rename()`. Validation runs on the original object, so issue paths and
++// unrecognized keys use input names. Only the key names are remapped on the way out and back.
++function renameObject(schema: any, mapping: any): any {
++  const shapeKeys = new Set<string>(Object.keys(schema._zod.def.shape));
++
++  // original key -> new key, for keys that are actually renamed
++  const renames = new Map<string, string>();
++  for (const key of Object.keys(mapping)) {
++    if (!shapeKeys.has(key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++    const target = mapping[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(`Invalid rename target for key "${key}": expected a string other than "__proto__"`);
++    }
++    renames.set(key, target);
++  }
++
++  // new key -> original key
++  const originals = new Map<string, string>();
++  renames.forEach((target, original) => {
++    if (shapeKeys.has(target) && !renames.has(target)) {
++      throw new Error(`rename collision: "${original}" -> "${target}" collides with the unrenamed key "${target}"`);
++    }
++    const other = originals.get(target);
++    if (other !== undefined) {
++      throw new Error(`rename collision: "${other}" and "${original}" both rename to "${target}"`);
++    }
++    originals.set(target, original);
++  });
++
++  const decode = (value: any) => {
++    const out: any = {};
++    for (const key of Reflect.ownKeys(value)) {
++      if (typeof key === "string") {
++        const renamed = renames.get(key);
++        if (renamed !== undefined) {
++          defineOwn(out, renamed, value[key]);
++          continue;
++        }
++        // A passthrough key that shares a rename target is dropped; the renamed value wins.
++        if (!shapeKeys.has(key) && originals.has(key)) continue;
++      }
++      defineOwn(out, key, value[key]);
++    }
++    return out;
++  };
++
++  const encode = (value: any) => {
++    const out: any = {};
++    for (const key of Reflect.ownKeys(value)) {
++      const original = typeof key === "string" ? originals.get(key) : undefined;
++      defineOwn(out, original ?? key, value[key]);
++    }
++    return out;
++  };
++
++  return codec(schema, custom(), { decode, encode } as any) as any;
++}
++
+ export function object<T extends core.$ZodLooseShape = Partial<Record<never, core.SomeType>>>(
+   shape?: T,
+   params?: string | core.$ZodObjectParams

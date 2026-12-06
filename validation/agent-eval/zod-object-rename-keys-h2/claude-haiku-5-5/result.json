@@ -1,0 +1,15 @@
+{
+  "task": "zod-object-rename-keys-h2",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 272.2,
+  "patch_lines": 137,
+  "reward": 1.0,
+  "status": "graded",
+  "f2p_passed": 16,
+  "f2p_total": 16,
+  "regressions": 0,
+  "failed_feature_tests": []
+}

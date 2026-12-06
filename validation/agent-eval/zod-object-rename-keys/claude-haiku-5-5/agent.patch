@@ -1,0 +1,115 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..a291ca0 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,12 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++// Output of `.rename()`: the object's output with each renamed key replaced by its new name.
++// Value types and optionality are kept; the result is a single flattened object type.
++type RenamedObjectOutput<O, M> = util.Prettify<{
++  [K in keyof O as K extends keyof M ? (M[K] extends infer N extends string ? N : K) : K]: O[K];
++}>;
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1624,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Rename keys of this object. Input is validated against the original key names, and output uses the new names.
++   * Apply object modifiers such as `.strict()`, `.loose()` and `.extend()` before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedObjectOutput<core.output<this>, M>, RenamedObjectOutput<core.output<this>, M>>>;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1687,82 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping: any) {
++      const shape: Record<string, unknown> = this._zod.def.shape;
++      const inShape = (key: string) => Object.prototype.hasOwnProperty.call(shape, key);
++
++      // original key -> new key, for every key the mapping names
++      const forward = new Map<string, string>();
++      Object.keys(mapping).forEach((key) => {
++        const target = mapping[key];
++        if (target === undefined) return;
++        if (!inShape(key)) throw new Error(`Unrecognized key: "${key}"`);
++        forward.set(key, target);
++      });
++
++      // new key -> original key; two different originals may not share a new name
++      const backward = new Map<string, string>();
++      forward.forEach((target, orig) => {
++        const clash = backward.get(target);
++        if (clash !== undefined) {
++          throw new Error(`rename collision: "${clash}" and "${orig}" both rename to "${target}"`);
++        }
++        backward.set(target, orig);
++      });
++
++      // a new name may equal a shape key only if that key is itself renamed away
++      backward.forEach((_orig, target) => {
++        if (inShape(target) && !forward.has(target)) {
++          throw new Error(`rename collision: "${target}" is an existing key that is not renamed`);
++        }
++      });
++
++      // parse direction: original names -> new names. Shape order is preserved; a passthrough key
++      // that collides with a rename target is dropped so the renamed value wins.
++      const decode = (value: any) => {
++        const out: Record<PropertyKey, unknown> = {};
++        for (const key of Reflect.ownKeys(value)) {
++          if (key === "__proto__") continue;
++          if (typeof key === "string") {
++            const target = forward.get(key);
++            if (target !== undefined) {
++              out[target] = value[key];
++              continue;
++            }
++            if (backward.has(key)) continue;
++          }
++          out[key] = value[key];
++        }
++        return out;
++      };
++
++      // encode direction: new names -> original names, then the original object encodes the result.
++      const encode = (value: any) => {
++        if (!util.isObject(value)) return value;
++        const out: Record<PropertyKey, unknown> = {};
++        const renamed: [string, unknown][] = [];
++        for (const key of Reflect.ownKeys(value)) {
++          if (key === "__proto__") continue;
++          if (typeof key === "string" && backward.has(key)) {
++            renamed.push([key, value[key]]);
++            continue;
++          }
++          out[key] = value[key];
++        }
++        renamed.forEach(([key, val]) => {
++          out[backward.get(key)!] = val;
++        });
++        return out;
++      };
++
++      return new ZodCodec({
++        type: "pipe",
++        in: this,
++        out: custom(),
++        transform: decode,
++        reverseTransform: encode,
++      } as any) as any;
++    },
+   }
+ );
+ 

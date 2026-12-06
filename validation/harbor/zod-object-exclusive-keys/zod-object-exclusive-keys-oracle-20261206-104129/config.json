@@ -1,0 +1,13 @@
+{
+    "job_name": "zod-object-exclusive-keys-oracle-20261206-104129",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/tasks/zod-object-exclusive-keys"
+        }
+    ]
+}

@@ -1,0 +1,80 @@
+{
+  "task": "zod-prettify-error-include-codes",
+  "mutants": 7,
+  "killed": 7,
+  "invalid_mutants": 0,
+  "killed_by_tests": 4,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "swap-push-shift",
+      "line": "lines.push(`\u2716 ${issue.message}${suffix}`);",
+      "mutated": "lines.unshift(`\u2716 ${issue.message}${suffix}`);",
+      "reward": 0.5714,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 3
+    },
+    {
+      "id": "m2",
+      "operator": "issue-message-to-code",
+      "line": "lines.push(`\u2716 ${issue.message}${suffix}`);",
+      "mutated": "lines.push(`\u2716 ${issue.code}${suffix}`);",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m3",
+      "operator": "negate-strict-eq",
+      "line": "const includeCodes = options?.includeCodes === true;",
+      "mutated": "const includeCodes = options?.includeCodes !== true;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m4",
+      "operator": "and-to-or",
+      "line": "const suffix = includeCodes && typeof code === \"string\" ? ` [${code}]` : \"\";",
+      "mutated": "const suffix = includeCodes || typeof code === \"string\" ? ` [${code}]` : \"\";",
+      "reward": 0.4286,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 4
+    },
+    {
+      "id": "m5",
+      "operator": "true-to-false",
+      "line": "const includeCodes = options?.includeCodes === true;",
+      "mutated": "const includeCodes = options?.includeCodes === false;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m6",
+      "operator": "empty-string-literal",
+      "line": "const suffix = includeCodes && typeof code === \"string\" ? ` [${code}]` : \"\";",
+      "mutated": "const suffix = includeCodes && typeof code === \"\" ? ` [${code}]` : \"\";",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m7",
+      "operator": "delete-statement",
+      "line": "const includeCodes = options?.includeCodes === true;",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/v4/locales\"   \u2502 ./src/v4/locales/index.ts       \u2551\n   \u2551 \"zod/v4/locales/*\" \u2502 ./src/v4/locales/* (63 matches) \u2551\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Res"
+    }
+  ]
+}

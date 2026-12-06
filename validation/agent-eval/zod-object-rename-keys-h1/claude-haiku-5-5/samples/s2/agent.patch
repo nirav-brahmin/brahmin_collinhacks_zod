@@ -1,0 +1,115 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..517423f 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,11 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++/** Output type of an object after `.rename()`: each renamed key takes its new name and keeps its value type and optionality. */
++export type RenamedOutput<T, M> = util.Flatten<{
++  [K in keyof T as K extends keyof M ? (M[K] extends string ? Extract<M[K], string> : K) : K]: T[K];
++}>;
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1623,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Renames keys. Input is validated against the original keys; output uses the new names.
++   * Returns a codec, so apply `.strict()`, `.loose()`, `.extend()` and similar before calling this.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedOutput<core.output<this>, M>, RenamedOutput<core.output<this>, M>>>;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1686,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping: any): any {
++      return renameObject(this, mapping);
++    },
+   }
+ );
+ 
+@@ -1716,6 +1732,73 @@ export function looseObject<T extends core.$ZodLooseShape>(
+   }) as any;
+ }
+ 
++// rename: a codec whose input is the original object and whose output uses the new key names
++function renameObject(schema: ZodObject<any, any>, mapping: Record<string, unknown>): any {
++  const shape: Record<string, unknown> = schema._zod.def.shape;
++  const isShapeKey = (key: string): boolean => Object.prototype.hasOwnProperty.call(shape, key);
++
++  // original key -> new name, for entries that actually rename something
++  const renames = new Map<string, string>();
++  for (const key of Object.keys(mapping)) {
++    if (!isShapeKey(key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++    const target = mapping[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(`Invalid rename target for key "${key}": must be a string other than "__proto__"`);
++    }
++    renames.set(key, target);
++  }
++
++  // new name -> original key
++  const origins = new Map<string, string>();
++  renames.forEach((target, key) => {
++    // a target may reuse a key only when that key is itself renamed away (e.g. a swap)
++    if (isShapeKey(target) && !renames.has(target)) {
++      throw new Error(`rename collision: "${key}" is renamed to "${target}", which is an existing key`);
++    }
++    if (origins.has(target)) {
++      throw new Error(`rename collision: "${origins.get(target)}" and "${key}" are both renamed to "${target}"`);
++    }
++    origins.set(target, key);
++  });
++
++  const assign = (obj: Record<PropertyKey, any>, key: PropertyKey, value: unknown): void => {
++    Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++  };
++
++  // Decoding keeps the shape order: a renamed key takes the place of its original. An unknown key that
++  // collides with a new name is dropped, so the renamed value wins.
++  const decode = (value: Record<PropertyKey, any>): Record<PropertyKey, any> => {
++    const out: Record<PropertyKey, any> = {};
++    for (const key of Reflect.ownKeys(value)) {
++      if (typeof key === "string") {
++        const target = renames.get(key);
++        if (target !== undefined) {
++          assign(out, target, value[key]);
++          continue;
++        }
++        if (origins.has(key)) continue;
++      }
++      assign(out, key, value[key]);
++    }
++    return out;
++  };
++
++  // Encoding maps new names back to the original keys, so the original object schema can encode the result.
++  const encode = (value: Record<PropertyKey, any>): Record<PropertyKey, any> => {
++    const out: Record<PropertyKey, any> = {};
++    for (const key of Reflect.ownKeys(value)) {
++      const original = typeof key === "string" ? origins.get(key) : undefined;
++      assign(out, original ?? key, value[key]);
++    }
++    return out;
++  };
++
++  return codec(schema as any, custom(), { decode, encode } as any) as any;
++}
++
+ // ZodUnion
+ export interface ZodUnion<T extends readonly core.SomeType[] = readonly core.$ZodType[]>
+   extends _ZodType<core.$ZodUnionInternals<T>>,

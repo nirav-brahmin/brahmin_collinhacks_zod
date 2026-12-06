@@ -1,0 +1,30 @@
+$ /Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-number-between -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between --job-name zod-number-between-oracle-20261206-103025 --no-delete -y
+
+[exit 0]
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:02:02 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 2s
+Results written to 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-nu
+mber-between-oracle-20261206-103025/result.json
+Inspect results by running `harbor view 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between`
+Share results by running `harbor upload 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-nu
+mber-between-oracle-20261206-103025`
+
+
+fatal: bad revision 'HEAD'

@@ -1,0 +1,118 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..39b04e8 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,10 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++export type RenamedOutput<O, M> = util.Flatten<{
++  [K in keyof O as K extends keyof M ? (M[K] extends infer T extends string ? T : K) : K]: O[K];
++}>;
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1533,6 +1537,11 @@ export interface ZodObject<
+   "~standard": ZodStandardSchemaWithJSON<this>;
+   shape: Shape;
+ 
++  /** Rename output keys. Input is validated under the original names. Returns a codec. */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedOutput<core.output<this>, M>, RenamedOutput<core.output<this>, M>>>;
++
+   keyof(): ZodEnum<util.ToEnum<keyof Shape & string>>;
+   /** Define a schema to validate all unrecognized keys. This overrides the existing strict/loose behavior. */
+   catchall<T extends core.SomeType>(schema: T): ZodObject<Shape, core.$catchall<T>>;
+@@ -1637,6 +1646,90 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     catchall(catchall) {
+       return this.clone({ ...this._zod.def, catchall: catchall as any });
+     },
++    rename(mapping: any): any {
++      if (typeof mapping !== "object" || mapping === null || Array.isArray(mapping)) {
++        throw new Error("Invalid input to rename: expected a plain object");
++      }
++      const proto = Object.getPrototypeOf(mapping);
++      if (proto !== Object.prototype && proto !== null) {
++        throw new Error("Invalid input to rename: expected a plain object");
++      }
++      const shape = this._zod.def.shape as Record<string, unknown>;
++      const hasOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
++      const forward = new Map<string, string>(); // original -> new
++      const inverse = new Map<string, string>(); // new -> original
++      for (const key of Object.keys(mapping)) {
++        if (!hasOwn(shape, key)) {
++          throw new Error(`Unrecognized key: "${key}"`);
++        }
++        const target = mapping[key];
++        if (target === undefined) continue;
++        if (typeof target !== "string" || target === "__proto__") {
++          throw new Error(`Invalid rename target for key "${key}"`);
++        }
++        if (inverse.has(target)) {
++          throw new Error(`rename collision: multiple keys map to "${target}"`);
++        }
++        forward.set(key, target);
++        inverse.set(target, key);
++      }
++      for (const target of inverse.keys()) {
++        if (hasOwn(shape, target) && !forward.has(target)) {
++          throw new Error(`rename collision: "${target}" already exists in the object shape`);
++        }
++      }
++
++      const assign = (out: any, key: string | symbol, value: unknown) => {
++        Object.defineProperty(out, key, { value, enumerable: true, writable: true, configurable: true });
++      };
++      const ownKeys = (o: object): (string | symbol)[] => [
++        ...Object.keys(o),
++        ...Object.getOwnPropertySymbols(o).filter((s) => Object.prototype.propertyIsEnumerable.call(o, s)),
++      ];
++
++      return codec(this as any, custom<any>(), {
++        decode(value: any) {
++          if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++          const out: any = {};
++          for (const key of ownKeys(value)) {
++            if (typeof key === "symbol") {
++              assign(out, key, value[key]);
++              continue;
++            }
++            const renamed = forward.get(key);
++            if (renamed !== undefined) {
++              assign(out, renamed, value[key]);
++            } else if (inverse.has(key) && !hasOwn(shape, key)) {
++              // passthrough key colliding with a rename target: dropped
++              continue;
++            } else {
++              assign(out, key, value[key]);
++            }
++          }
++          return out;
++        },
++        encode(value: any) {
++          if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++          const out: any = {};
++          for (const key of ownKeys(value)) {
++            if (typeof key === "symbol") {
++              assign(out, key, value[key]);
++              continue;
++            }
++            const original = inverse.get(key);
++            if (original !== undefined) {
++              assign(out, original, value[key]);
++            } else if (forward.has(key)) {
++              // original name of a renamed key: ignored when encoding
++              continue;
++            } else {
++              assign(out, key, value[key]);
++            }
++          }
++          return out;
++        },
++      });
++    },
+     passthrough() {
+       return this.clone({ ...this._zod.def, catchall: unknown() });
+     },

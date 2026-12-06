@@ -1,0 +1,22 @@
+{
+  "task": "_golden",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 136.3,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-nop-20261206-101048",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-nop-20261206-101048/_golden__f5jKZAa/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/_golden -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/_golden --job-name _golden-nop-20261206-101048 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 129.0,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-oracle-20261206-101305",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-oracle-20261206-101305/_golden__YvJz74o/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/_golden -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/_golden --job-name _golden-oracle-20261206-101305 --no-delete -y"
+  },
+  "ok": true
+}

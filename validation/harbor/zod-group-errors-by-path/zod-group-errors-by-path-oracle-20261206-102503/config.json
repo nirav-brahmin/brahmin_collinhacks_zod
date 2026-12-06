@@ -1,0 +1,13 @@
+{
+    "job_name": "zod-group-errors-by-path-oracle-20261206-102503",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/tasks/zod-group-errors-by-path"
+        }
+    ]
+}

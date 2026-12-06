@@ -1,0 +1,9 @@
+[
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::custom refinement issues show the custom code",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::empty options object behaves like the default",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::includeCodes appends the issue code in brackets",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::issues without a code omit the bracket suffix",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::omitted or false includeCodes keeps the original output",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::path lines and sort order are unchanged with includeCodes",
+ "packages/zod/src/v4/classic/tests/prettify-error-include-codes.test.ts::root-level and nested issues with different codes"
+]

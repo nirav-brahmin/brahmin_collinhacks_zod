@@ -1,0 +1,15 @@
+{
+  "task": "zod-object-rename-keys-h2",
+  "model": "claude-haiku-5-5",
+  "samples": 3,
+  "graded": 2,
+  "rewards": [
+    1.0,
+    1.0
+  ],
+  "mean_reward": 1.0,
+  "solve_rate": 1.0,
+  "errors": [
+    "agent run failed: Request timed out. If the API is slow to answer, or a proxy or gateway holds responses, set API_TIMEOUT_MS above the limit in force (600000 by default)."
+  ]
+}

@@ -1,0 +1,176 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..b2b194f 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,12 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Requires at most one of `keys` to be present in the parsed output. A key counts as present when it is an own
++   * property whose value is not `undefined`. With `{ required: true }`, exactly one of them must be present.
++   */
++  exclusive(keys: readonly (keyof Shape & string)[], params?: string | core.$ZodCheckExclusiveKeysParams): this;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1679,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    exclusive(keys, params) {
++      return this.check(core._exclusive(keys, params));
++    },
+   }
+ );
+ 
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d4..47228cd 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1146,6 +1146,22 @@ export function _mime(types: util.MimeTypes[], params?: string | $ZodCheckMimeTy
+   });
+ }
+ 
++export type $ZodCheckExclusiveKeysParams = CheckParams<checks.$ZodCheckExclusiveKeys, "keys">;
++// @__NO_SIDE_EFFECTS__
++export function _exclusive(
++  keys: readonly string[],
++  params?: string | $ZodCheckExclusiveKeysParams
++): checks.$ZodCheckExclusiveKeys {
++  if (keys.length < 2) throw new Error("exclusive() requires at least two keys.");
++  const norm: { required?: boolean } = util.normalizeParams(params) as any;
++  return new checks.$ZodCheckExclusiveKeys({
++    ...norm,
++    check: "exclusive_keys",
++    keys: [...keys],
++    required: norm.required === true,
++  });
++}
++
+ // @__NO_SIDE_EFFECTS__
+ export function _overwrite<T>(tx: (input: T) => T): checks.$ZodCheckOverwrite<T> {
+   return new checks.$ZodCheckOverwrite({
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c..e46482d 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -1279,6 +1279,66 @@ export const $ZodCheckOverwrite: core.$constructor<$ZodCheckOverwrite> = /*@__PU
+ //     };
+ //   });
+ 
++/////////////////////////////////////////
++/////    $ZodCheckExclusiveKeys    /////
++/////////////////////////////////////////
++export interface $ZodCheckExclusiveKeysDef extends $ZodCheckDef {
++  check: "exclusive_keys";
++  /** The keys passed to `.exclusive()`, in argument order. */
++  keys: string[];
++  /** If true, exactly one listed key must be present; otherwise at most one. */
++  required: boolean;
++}
++
++export interface $ZodCheckExclusiveKeysInternals<T = any> extends $ZodCheckInternals<T> {
++  def: $ZodCheckExclusiveKeysDef;
++  issc: errors.$ZodIssueExclusiveKeys;
++}
++
++export interface $ZodCheckExclusiveKeys<T = any> extends $ZodCheck<T> {
++  _zod: $ZodCheckExclusiveKeysInternals<T>;
++}
++
++export const $ZodCheckExclusiveKeys: core.$constructor<$ZodCheckExclusiveKeys> = /*@__PURE__*/ core.$constructor(
++  "$ZodCheckExclusiveKeys",
++  (inst, def) => {
++    $ZodCheck.init(inst, def);
++
++    // Repeated keys name the same property, so each one is counted once.
++    const uniqueKeys = Array.from(new Set<string>(def.keys));
++
++    inst._zod.onattach.push((schema) => {
++      // A non-object schema has no shape, so every listed key is reported as unrecognized.
++      const shape: object = (schema._zod.def as schemas.$ZodObjectDef).shape ?? {};
++      for (const key of def.keys) {
++        if (!Object.prototype.hasOwnProperty.call(shape, key)) {
++          throw new Error(`Unrecognized key: "${key}"`);
++        }
++      }
++    });
++
++    inst._zod.check = (payload) => {
++      const value = payload.value as Record<string, unknown>;
++      const present = uniqueKeys.filter(
++        (key) => Object.prototype.hasOwnProperty.call(value, key) && value[key] !== undefined
++      );
++
++      if (present.length === 1) return;
++      if (present.length === 0 && !def.required) return;
++
++      payload.issues.push({
++        code: "exclusive_keys",
++        keys: [...def.keys],
++        present,
++        input: payload.value,
++        inst,
++        // Describes the shape of the input, so it never aborts later checks.
++        continue: true,
++      });
++    };
++  }
++);
++
+ export type $ZodChecks =
+   | $ZodCheckLessThan
+   | $ZodCheckGreaterThan
+@@ -1294,6 +1354,7 @@ export type $ZodChecks =
+   | $ZodCheckStringFormat
+   | $ZodCheckProperty
+   | $ZodCheckMimeType
++  | $ZodCheckExclusiveKeys
+   | $ZodCheckOverwrite;
+ 
+ export type $ZodStringFormatChecks =
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4..1ef042f 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -86,6 +86,15 @@ export interface $ZodIssueUnrecognizedKeys extends $ZodIssueBase {
+   readonly input?: Record<string, unknown>;
+ }
+ 
++export interface $ZodIssueExclusiveKeys extends $ZodIssueBase {
++  readonly code: "exclusive_keys";
++  /** The keys passed to `.exclusive()`, in argument order. */
++  readonly keys: string[];
++  /** The listed keys that are present in the parsed output, in the order of `keys`. */
++  readonly present: string[];
++  readonly input?: Record<string, unknown>;
++}
++
+ interface $ZodIssueInvalidUnionNoMatch extends $ZodIssueBase {
+   readonly code: "invalid_union";
+   readonly errors: $ZodIssue[][];
+@@ -186,6 +195,7 @@ export type $ZodIssue =
+   | $ZodIssueInvalidStringFormat
+   | $ZodIssueNotMultipleOf
+   | $ZodIssueUnrecognizedKeys
++  | $ZodIssueExclusiveKeys
+   | $ZodIssueInvalidUnion
+   | $ZodIssueInvalidKey
+   | $ZodIssueInvalidElement
+diff --git a/packages/zod/src/v4/locales/en.ts b/packages/zod/src/v4/locales/en.ts
+index fcaf269..1b866ce 100644
+--- a/packages/zod/src/v4/locales/en.ts
++++ b/packages/zod/src/v4/locales/en.ts
+@@ -108,6 +108,10 @@ const error: () => errors.$ZodErrorMap = () => {
+         return `Invalid number: must be a multiple of ${issue.divisor}`;
+       case "unrecognized_keys":
+         return `Unrecognized key${issue.keys.length > 1 ? "s" : ""}: ${util.joinValues(issue.keys, ", ")}`;
++      case "exclusive_keys":
++        // Keys are listed bare, without the quoting that `joinValues` adds to strings.
++        if (issue.present.length === 0) return `Expected exactly one of: ${issue.keys.join(", ")}`;
++        return `Expected at most one of: ${issue.keys.join(", ")}`;
+       case "invalid_key":
+         return `Invalid key in ${issue.origin}`;
+       case "invalid_union":

@@ -1,0 +1,7 @@
+# Submission form text (each ≤ 1024 chars; recount after edits)
+
+## Prototype Brief
+Brahmin's Coding Task Factory is an automated pipeline that turns a pinned zod release (v4.5.4, 40-char base commit in every task.toml) into realistic feature-development tasks in Harbor v0.25 format. It maps zod's API, asks Claude Opus 5.5 for features across 6 behaviour categories, rejects any that exist upstream, then generates instruction.md, a reference solution.patch, hidden vitest tests and fail_to_pass / pass_to_pass lists. Each package passes an offline Docker pre-check with LLM self-repair, the official Harbor matrix (nop 0.0, oracle 1.0) and mutation testing (70/72 mutants killed). An anti-tamper verifier, a 2,649-test flake-quarantined regression baseline and isolated real-agent evaluation (Haiku/Sonnet 5.5 solve tasks from the instruction alone) prove tasks are fair and hard to game. A generator-vs-solver loop hardens tasks. Ships 10 validated tasks, all logs, one-command run.
+
+## Technology Stack
+Pipeline: Python 3.12, Harbor 0.25.0, Docker, Git. Target repo: colinhacks/zod v4.5.4 (TypeScript) on Node 24, pnpm 10.12.1, vitest 4 with tsc typecheck. LLM: Claude Opus 5.5 via headless Claude Code CLI (default) or the Anthropic Python SDK with prompt caching. Validation: Harbor nop/oracle runs, custom vitest JSON grader implementing the official reward formula, offline Docker pre-checks (--network none), deterministic mutation testing, flake-quarantined regression baseline. Reporting: Markdown + JSON. Dev assistant: Claude Code (declared in TECHNICAL.md).

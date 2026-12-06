@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/_golden"
+    },
+    "trial_name": "_golden__YvJz74o",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-oracle-20261206-101305",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "0ead3f9b-8677-430c-9689-35c87c3d2f2a"
+}

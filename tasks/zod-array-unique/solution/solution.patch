@@ -1,0 +1,116 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..646bc483 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1469,6 +1469,8 @@ export interface ZodArray<T extends core.SomeType = core.$ZodType>
+   nonempty(params?: string | core.$ZodCheckMinLengthParams): this;
+   max(maxLength: number, params?: string | core.$ZodCheckMaxLengthParams): this;
+   length(len: number, params?: string | core.$ZodCheckLengthEqualsParams): this;
++  /** Rejects arrays in which any two parsed items are equal (SameValueZero). */
++  unique(params?: string | core.$ZodCheckUniqueParams): this;
+ 
+   unwrap(): T;
+   "~standard": ZodStandardSchemaWithJSON<this>;
+@@ -1479,7 +1481,10 @@ export const ZodArray: core.$constructor<ZodArray> = /*@__PURE__*/ core.$constru
+     _ensureDefaultMemoizer();
+     core.$ZodArray.init(inst, def);
+     ZodType.init(inst, def);
+-    inst._zod.processJSONSchema = (ctx, json, params) => processors.arrayProcessor(inst, ctx, json, params);
++    inst._zod.processJSONSchema = (ctx, json, params) => {
++      processors.arrayProcessor(inst, ctx, json, params);
++      if (inst._zod.bag.uniqueItems) (json as any).uniqueItems = true;
++    };
+ 
+     inst.element = def.element;
+   },
+@@ -1496,6 +1501,9 @@ export const ZodArray: core.$constructor<ZodArray> = /*@__PURE__*/ core.$constru
+     length(n, params) {
+       return this.check(checks.length(n, params));
+     },
++    unique(params) {
++      return this.check(core._unique(params));
++    },
+     unwrap() {
+       return this.element;
+     },
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..ca51c4b4 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1044,6 +1044,15 @@ export function _length(
+   });
+ }
+ 
++export type $ZodCheckUniqueParams = CheckParams<checks.$ZodCheckUnique, "when">;
++// @__NO_SIDE_EFFECTS__
++export function _unique(params?: string | $ZodCheckUniqueParams): checks.$ZodCheckUnique {
++  return new checks.$ZodCheckUnique({
++    check: "unique",
++    ...util.normalizeParams(params),
++  });
++}
++
+ export type $ZodCheckRegexParams = CheckParams<checks.$ZodCheckRegex, "format" | "pattern" | "when">;
+ // @__NO_SIDE_EFFECTS__
+ export function _regex(pattern: RegExp, params?: string | $ZodCheckRegexParams): checks.$ZodCheckRegex {
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c0..0bf974ce 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -1279,6 +1279,56 @@ export const $ZodCheckOverwrite: core.$constructor<$ZodCheckOverwrite> = /*@__PU
+ //     };
+ //   });
+ 
++////////////////////////////////
++/////    $ZodCheckUnique    /////
++////////////////////////////////
++export interface $ZodCheckUniqueDef extends $ZodCheckDef {
++  check: "unique";
++}
++
++export interface $ZodCheckUniqueInternals<T extends readonly unknown[] = unknown[]> extends $ZodCheckInternals<T> {
++  def: $ZodCheckUniqueDef;
++  issc: errors.$ZodIssueCustom;
++}
++
++export interface $ZodCheckUnique<T extends readonly unknown[] = unknown[]> extends $ZodCheck<T> {
++  _zod: $ZodCheckUniqueInternals<T>;
++}
++
++export const $ZodCheckUnique: core.$constructor<$ZodCheckUnique> = /*@__PURE__*/ core.$constructor(
++  "$ZodCheckUnique",
++  (inst, def) => {
++    $ZodCheck.init(inst, def);
++    def.error ??= () => "Array items must be unique";
++
++    inst._zod.onattach.push((inst) => {
++      inst._zod.bag.uniqueItems = true;
++    });
++
++    inst._zod.check = (payload) => {
++      const input = payload.value;
++      // Map keys compare with SameValueZero, so NaN matches NaN and +0 matches -0
++      const firstIndex = new Map<unknown, number>();
++      for (let i = 0; i < input.length; i++) {
++        const item = input[i];
++        const first = firstIndex.get(item);
++        if (first === undefined) {
++          firstIndex.set(item, i);
++          continue;
++        }
++        payload.issues.push({
++          code: "custom",
++          input: item,
++          path: [i],
++          params: { duplicateOf: first },
++          inst,
++          continue: !def.abort,
++        });
++      }
++    };
++  }
++);
++
+ export type $ZodChecks =
+   | $ZodCheckLessThan
+   | $ZodCheckGreaterThan

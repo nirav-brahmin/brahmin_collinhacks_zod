@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-number-clamp"
+    },
+    "trial_name": "zod-number-clamp__PR3ZZVx",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-oracle-20261206-103545",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "35a6fc91-1180-44d6-9124-b5140447bfa7"
+}

@@ -1,0 +1,36 @@
+{
+ "cmd": ".venv/bin/python -m factory run --n 1 --out runs/demo-live",
+ "started": "2026-12-06 12:25:58",
+ "seconds": 814.1,
+ "exit": 0,
+ "lines": [
+  {
+   "t": 0.26,
+   "line": "[12:25:58] run dir runs/20261206-122558; output runs/demo-live; generating 1 new task(s) at difficulty=medium"
+  },
+  {
+   "t": 1.59,
+   "line": "[12:26:00] ideating 12 candidates"
+  },
+  {
+   "t": 165.82,
+   "line": "[12:28:44] 5 novel candidates; first picks: ['zod-object-nullable-keys']"
+  },
+  {
+   "t": 165.82,
+   "line": "[12:28:44] task 1/1: zod-object-nullable-keys [new_schema_method]"
+  },
+  {
+   "t": 165.82,
+   "line": "[12:28:44]   [zod-object-nullable-keys] generate attempt 1"
+  },
+  {
+   "t": 375.31,
+   "line": "[12:32:13]   [zod-object-nullable-keys] precheck OK (8 feature tests) on attempt 1"
+  },
+  {
+   "t": 814.09,
+   "line": "[12:39:32]   ACCEPTED zod-object-nullable-keys: {'id': 'zod-object-nullable-keys', 'category': 'new_schema_method', 'attempts': 1, 'status': 'accepted', 'nop': 0.0, 'oracle': 1.0, 'harbor_ok': True, 'mutants': 8, 'killed': 6, 'kill_rate': 0.75}"
+  }
+ ]
+}

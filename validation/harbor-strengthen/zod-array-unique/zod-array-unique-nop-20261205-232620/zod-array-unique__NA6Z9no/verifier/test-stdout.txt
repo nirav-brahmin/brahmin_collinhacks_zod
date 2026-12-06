@@ -1,0 +1,24 @@
+vitest exit code: 1
+{
+  "error": null,
+  "p2p_total": 2649,
+  "p2p_failed": 0,
+  "p2p_failed_sample": [],
+  "f2p_total": 11,
+  "f2p_passed": 0,
+  "f2p_failed": [
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::a duplicate reports a custom issue at the later index with duplicateOf",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::a single undefined element is not a duplicate and only real indices are reported",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::abort: true stops later refinements but still reports every duplicate",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::by default duplicate issues do not abort later refinements",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::comparison uses SameValueZero semantics",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::every repeat is reported and points at the first occurrence",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::string and error params override the default message",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::the check is skipped when element parsing produced aborting issues",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::the check runs on the parsed output of the elements",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::toJSONSchema emits uniqueItems for arrays carrying the check",
+    "packages/zod/src/v4/classic/tests/array-unique.test.ts::unique arrays, empty arrays and single-element arrays pass"
+  ],
+  "reward": 0.0
+}
+reward: 0.0

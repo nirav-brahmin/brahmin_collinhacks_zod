@@ -1,0 +1,18 @@
+{
+    "job_name": "zod-array-unique-nop-20261205-232620",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/runs/strengthen-staged/zod-array-unique"
+        }
+    ]
+}

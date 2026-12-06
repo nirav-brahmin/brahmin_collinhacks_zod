@@ -1,0 +1,10 @@
+[
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::checks after clamp see the clamped value",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::checks before clamp see the raw value",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::clamp applies when encoding and decoding",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::clamp moves out-of-range values to the nearest bound",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::clamp preserves negative zero",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::clamp throws at definition time when min > max",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::clamp works on coerced numbers and integer schemas",
+ "packages/zod/src/v4/classic/tests/number-clamp.test.ts::non-number input still fails with invalid_type"
+]

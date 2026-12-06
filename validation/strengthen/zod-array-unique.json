@@ -1,0 +1,43 @@
+{
+  "task": "zod-array-unique",
+  "before": {
+    "killed": 5,
+    "mutants": 7
+  },
+  "survivors": [
+    {
+      "id": "m2",
+      "operator": "lt-to-lte",
+      "line": "for (let i = 0; i < input.length; i++) {",
+      "mutated": "for (let i = 0; i <= input.length; i++) {",
+      "reward": 1.0,
+      "killed": false,
+      "killed_by": null,
+      "failing_tests": 0
+    },
+    {
+      "id": "m5",
+      "operator": "drop-negation",
+      "line": "continue: !def.abort,",
+      "mutated": "continue: def.abort,",
+      "reward": 1.0,
+      "killed": false,
+      "killed_by": null,
+      "failing_tests": 0
+    }
+  ],
+  "attempts": [
+    {
+      "attempt": 1,
+      "precheck_ok": true,
+      "feature_tests": 11
+    }
+  ],
+  "after": {
+    "killed": 8,
+    "mutants": 9,
+    "feature_tests": 11
+  },
+  "equivalent_claims": "",
+  "result": "strengthened"
+}

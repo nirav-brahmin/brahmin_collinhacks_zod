@@ -1,0 +1,22 @@
+{
+  "task": "zod-number-clamp",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 127.2,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-nop-20261206-103338",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-nop-20261206-103338/zod-number-clamp__uXUAFFr/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-number-clamp -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp --job-name zod-number-clamp-nop-20261206-103338 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 127.9,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-oracle-20261206-103545",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-oracle-20261206-103545/zod-number-clamp__PR3ZZVx/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-number-clamp -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp --job-name zod-number-clamp-oracle-20261206-103545 --no-delete -y"
+  },
+  "ok": true
+}

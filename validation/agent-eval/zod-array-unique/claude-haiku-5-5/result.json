@@ -1,0 +1,15 @@
+{
+  "task": "zod-array-unique",
+  "model": "claude-haiku-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 165.8,
+  "patch_lines": 136,
+  "reward": 1.0,
+  "status": "graded",
+  "f2p_passed": 11,
+  "f2p_total": 11,
+  "regressions": 0,
+  "failed_feature_tests": []
+}

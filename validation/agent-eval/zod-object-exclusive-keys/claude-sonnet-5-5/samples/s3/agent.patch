@@ -1,0 +1,117 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..0d5a83a 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,17 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++export interface ZodExclusiveParams {
++  /** If `true`, exactly one of the keys must be present. Defaults to `false` (at most one). */
++  required?: boolean | undefined;
++  error?:
++    | string
++    | ((issue: core.$ZodRawIssue<core.$ZodIssueExclusiveKeys>) => string | { message: string } | undefined | null)
++    | undefined;
++  /** @deprecated Use `error` instead. */
++  message?: string | undefined;
++}
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1533,6 +1544,9 @@ export interface ZodObject<
+   "~standard": ZodStandardSchemaWithJSON<this>;
+   shape: Shape;
+ 
++  /** Require that at most one (or, with `required: true`, exactly one) of the listed keys is present. */
++  exclusive(keys: readonly (keyof Shape & string)[], params?: string | ZodExclusiveParams): this;
++
+   keyof(): ZodEnum<util.ToEnum<keyof Shape & string>>;
+   /** Define a schema to validate all unrecognized keys. This overrides the existing strict/loose behavior. */
+   catchall<T extends core.SomeType>(schema: T): ZodObject<Shape, core.$catchall<T>>;
+@@ -1631,6 +1645,43 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     util.installLazyProp(inst, "shape", (self) => self._zod.def.shape, false);
+   },
+   {
++    exclusive(keys, params) {
++      const list: string[] = [...keys];
++      if (list.length < 2) {
++        throw new Error("exclusive() requires at least 2 keys");
++      }
++      const shape = this._zod.def.shape;
++      for (const key of list) {
++        if (!Object.prototype.hasOwnProperty.call(shape, key)) {
++          throw new Error(`Unrecognized key: "${key}"`);
++        }
++      }
++
++      const raw: any = typeof params === "string" ? { error: params } : { ...params };
++      const required = raw.required === true;
++      delete raw.required;
++      const norm: any = util.normalizeParams(raw);
++
++      const ch = new core.$ZodCheck({ check: "custom", ...norm });
++      ch._zod.check = (payload: core.ParsePayload<any>) => {
++        const value = payload.value;
++        const present =
++          value !== null && typeof value === "object"
++            ? list.filter((k) => Object.prototype.hasOwnProperty.call(value, k) && (value as any)[k] !== undefined)
++            : [];
++        if (present.length > 1 || (required && present.length === 0)) {
++          payload.issues.push({
++            code: "exclusive_keys",
++            keys: list,
++            present,
++            input: value,
++            inst: ch,
++            continue: true,
++          } as any);
++        }
++      };
++      return this.check(ch as any);
++    },
+     keyof() {
+       return _enum(Object.keys(this._zod.def.shape));
+     },
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4..8fec9a2 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -86,6 +86,15 @@ export interface $ZodIssueUnrecognizedKeys extends $ZodIssueBase {
+   readonly input?: Record<string, unknown>;
+ }
+ 
++export interface $ZodIssueExclusiveKeys extends $ZodIssueBase {
++  readonly code: "exclusive_keys";
++  /** The keys passed to `.exclusive()`, in argument order. */
++  readonly keys: string[];
++  /** The listed keys that are present, in the order of `keys`. */
++  readonly present: string[];
++  readonly input?: Record<string, unknown>;
++}
++
+ interface $ZodIssueInvalidUnionNoMatch extends $ZodIssueBase {
+   readonly code: "invalid_union";
+   readonly errors: $ZodIssue[][];
+@@ -186,6 +195,7 @@ export type $ZodIssue =
+   | $ZodIssueInvalidStringFormat
+   | $ZodIssueNotMultipleOf
+   | $ZodIssueUnrecognizedKeys
++  | $ZodIssueExclusiveKeys
+   | $ZodIssueInvalidUnion
+   | $ZodIssueInvalidKey
+   | $ZodIssueInvalidElement
+diff --git a/packages/zod/src/v4/locales/en.ts b/packages/zod/src/v4/locales/en.ts
+index fcaf269..1626c7e 100644
+--- a/packages/zod/src/v4/locales/en.ts
++++ b/packages/zod/src/v4/locales/en.ts
+@@ -108,6 +108,8 @@ const error: () => errors.$ZodErrorMap = () => {
+         return `Invalid number: must be a multiple of ${issue.divisor}`;
+       case "unrecognized_keys":
+         return `Unrecognized key${issue.keys.length > 1 ? "s" : ""}: ${util.joinValues(issue.keys, ", ")}`;
++      case "exclusive_keys":
++        return `Expected ${issue.present.length === 0 ? "exactly" : "at most"} one of: ${issue.keys.join(", ")}`;
+       case "invalid_key":
+         return `Invalid key in ${issue.origin}`;
+       case "invalid_union":

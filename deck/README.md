@@ -1,0 +1,3 @@
+- `architecture.svg` is for **slide 5 (Process flow)**: the end-to-end pipeline with both feedback loops and the two hard gates.
+- `harbor-trial.svg` is for **slide 7 (Architecture)**: one Harbor trial, from build env through the anti-tamper verifier to reward.txt.
+- Insert in Google Slides via Insert > Image > Upload from computer. If Slides refuses SVG, convert to PNG first: open the SVG in a browser and screenshot it, or on macOS run `qlmanage -t -s 1600 -o . file.svg` (note: qlmanage crops to a square, so the browser route is safer for 16:9).

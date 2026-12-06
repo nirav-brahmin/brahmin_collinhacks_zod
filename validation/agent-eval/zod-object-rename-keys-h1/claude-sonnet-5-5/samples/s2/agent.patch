@@ -1,0 +1,139 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..fae8ab6 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,124 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Validates input under the original key names and emits output with keys renamed according to `mapping`.
++   * Returns a codec; apply object modifiers (`.strict()`, `.extend()`, etc.) before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<
++      RenamedObjectOutput<core.$InferObjectOutput<Shape, Config["out"]>, M>,
++      RenamedObjectOutput<core.$InferObjectOutput<Shape, Config["out"]>, M>
++    >
++  >;
++}
++
++type _RenameTarget<K, V> = [Exclude<V, undefined>] extends [never]
++  ? K
++  : [Exclude<V, undefined>] extends [string]
++    ? Exclude<V, undefined>
++    : K;
++
++/** Output type of `ZodObject.rename()`: keys of `T` listed in `M` with a string value are renamed. */
++export type RenamedObjectOutput<T, M> = {
++  [K in keyof T as K extends keyof M ? _RenameTarget<K, M[K]> : K]: T[K];
++};
++
++const _hasOwn = (obj: object, key: PropertyKey): boolean => Object.prototype.hasOwnProperty.call(obj, key);
++
++function _renameObject(schema: ZodObject, mapping: Record<string, unknown>): any {
++  if (typeof mapping !== "object" || mapping === null) {
++    throw new Error("Invalid rename mapping: expected an object");
++  }
++  const shape = schema._zod.def.shape;
++  const shapeKeys = Object.keys(shape);
++  const shapeKeySet = new Set(shapeKeys);
++  const mappingKeys = Object.keys(mapping);
++
++  for (const k of mappingKeys) {
++    if (!shapeKeySet.has(k)) {
++      throw new Error(`Unrecognized key: "${k}"`);
++    }
++  }
++
++  const renames = new Map<string, string>();
++  for (const k of mappingKeys) {
++    const target = mapping[k];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(
++        `Invalid rename target for key "${k}": expected a string other than "__proto__", received ${
++          target === null ? "null" : typeof target === "string" ? JSON.stringify(target) : typeof target
++        }`
++      );
++    }
++    renames.set(k, target);
++  }
++
++  const targetToSource = new Map<string, string>();
++  for (const [k, target] of renames) {
++    const existing = targetToSource.get(target);
++    if (existing !== undefined) {
++      throw new Error(`rename collision: keys "${existing}" and "${k}" both map to "${target}"`);
++    }
++    targetToSource.set(target, k);
++    if (shapeKeySet.has(target) && !renames.has(target)) {
++      throw new Error(`rename collision: key "${k}" maps to "${target}", which is an existing key that is not renamed`);
++    }
++  }
++
++  const setKey = (obj: any, key: string, value: unknown) => {
++    if (key === "__proto__") {
++      Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++    } else {
++      obj[key] = value;
++    }
++  };
++
++  const decode = (value: any): any => {
++    if (typeof value !== "object" || value === null) return value;
++    const out: any = {};
++    for (const k of shapeKeys) {
++      if (!_hasOwn(value, k)) continue;
++      setKey(out, renames.get(k) ?? k, value[k]);
++    }
++    for (const k of Object.keys(value)) {
++      if (shapeKeySet.has(k)) continue;
++      if (targetToSource.has(k)) continue;
++      setKey(out, k, value[k]);
++    }
++    for (const s of Object.getOwnPropertySymbols(value)) {
++      out[s] = value[s];
++    }
++    return out;
++  };
++
++  const encode = (value: any): any => {
++    if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++    const out: any = {};
++    for (const k of shapeKeys) {
++      const src = renames.get(k) ?? k;
++      if (!_hasOwn(value, src)) continue;
++      setKey(out, k, value[src]);
++    }
++    for (const k of Object.keys(value)) {
++      // renamed targets were already mapped back
++      if (targetToSource.has(k)) continue;
++      // shape keys: either copied above (not renamed) or stale original names of renamed keys
++      if (shapeKeySet.has(k)) continue;
++      setKey(out, k, value[k]);
++    }
++    for (const s of Object.getOwnPropertySymbols(value)) {
++      out[s] = value[s];
++    }
++    return out;
++  };
++
++  return codec(schema as any, custom<any>(), { decode, encode });
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1791,9 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      return _renameObject(this as any, mapping as any);
++    },
+   }
+ );
+ 

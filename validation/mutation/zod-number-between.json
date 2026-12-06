@@ -1,0 +1,60 @@
+{
+  "task": "zod-number-between",
+  "mutants": 5,
+  "killed": 5,
+  "invalid_mutants": 0,
+  "killed_by_tests": 4,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "inclusive-to-exclusive-gte",
+      "line": "checks.gte(min, params as string | core.$ZodCheckGreaterThanParams | undefined),",
+      "mutated": "checks.gt(min, params as string | core.$ZodCheckGreaterThanParams | undefined),",
+      "reward": 0.4286,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 4
+    },
+    {
+      "id": "m2",
+      "operator": "inclusive-to-exclusive-lte",
+      "line": "checks.lte(max, params as string | core.$ZodCheckLessThanParams | undefined)",
+      "mutated": "checks.lt(max, params as string | core.$ZodCheckLessThanParams | undefined)",
+      "reward": 0.2857,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 5
+    },
+    {
+      "id": "m3",
+      "operator": "swap-min-max",
+      "line": "if (min > max) throw new Error(\"between(): min must be <= max\");",
+      "mutated": "if (max > max) throw new Error(\"between(): min must be <= max\");",
+      "reward": 0.8571,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m4",
+      "operator": "gt-to-gte",
+      "line": "if (min > max) throw new Error(\"between(): min must be <= max\");",
+      "mutated": "if (min >= max) throw new Error(\"between(): min must be <= max\");",
+      "reward": 0.8571,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m5",
+      "operator": "delete-statement",
+      "line": "between(min, max, params) {",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n\u001b[7m    \u001b[0m \u001b[91m                     ~~~~~\u001b[0m\n\u001b[96msrc/v4/classic/schemas.ts\u001b[0m:\u001b[93m1191\u001b[0m:\u001b[93m5\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS1128: \u001b[0mDeclaration or statement expected.\n\n\u001b[7m119"
+    }
+  ]
+}

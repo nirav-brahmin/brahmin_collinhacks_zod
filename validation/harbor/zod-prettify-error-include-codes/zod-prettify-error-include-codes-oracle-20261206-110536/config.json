@@ -1,0 +1,13 @@
+{
+    "job_name": "zod-prettify-error-include-codes-oracle-20261206-110536",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/tasks/zod-prettify-error-include-codes"
+        }
+    ]
+}

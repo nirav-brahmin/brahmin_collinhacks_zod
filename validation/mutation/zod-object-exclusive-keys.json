@@ -1,0 +1,100 @@
+{
+  "task": "zod-object-exclusive-keys",
+  "mutants": 9,
+  "killed": 8,
+  "invalid_mutants": 0,
+  "killed_by_tests": 6,
+  "kill_rate": 0.889,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "swap-push-shift",
+      "line": "payload.issues.push({",
+      "mutated": "payload.issues.unshift({",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m2",
+      "operator": "swap-length-zero",
+      "line": "if (present.length === 1 || (present.length === 0 && !def.required)) return;",
+      "mutated": "if (present.length === 1 || (present.length === 1 && !def.required)) return;",
+      "reward": 0.75,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 2
+    },
+    {
+      "id": "m3",
+      "operator": "negate-strict-eq",
+      "line": "if (present.length === 1 || (present.length === 0 && !def.required)) return;",
+      "mutated": "if (present.length !== 1 || (present.length === 0 && !def.required)) return;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/mini\"         \u2502 ./src/mini/index.ts             \u2551\n   \u2551 \"zod/compile\"      \u2502 ./src/compile.ts                \u2551\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \""
+    },
+    {
+      "id": "m4",
+      "operator": "negate-strict-neq",
+      "line": "if (!input || typeof input !== \"object\") return;",
+      "mutated": "if (!input || typeof input === \"object\") return;",
+      "reward": 0.25,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 6
+    },
+    {
+      "id": "m5",
+      "operator": "lt-to-lte",
+      "line": "if (keys.length < 2) throw new Error(\".exclusive() requires at least two keys\");",
+      "mutated": "if (keys.length <= 2) throw new Error(\".exclusive() requires at least two keys\");",
+      "reward": 0.125,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m6",
+      "operator": "and-to-or",
+      "line": "(k) => Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined",
+      "mutated": "(k) => Object.prototype.hasOwnProperty.call(input, k) || input[k] !== undefined",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m7",
+      "operator": "or-to-and",
+      "line": "if (!input || typeof input !== \"object\") return;",
+      "mutated": "if (!input && typeof input !== \"object\") return;",
+      "reward": 1.0,
+      "killed": false,
+      "killed_by": null,
+      "failing_tests": 0
+    },
+    {
+      "id": "m8",
+      "operator": "off-by-one",
+      "line": "if (keys.length < 2) throw new Error(\".exclusive() requires at least two keys\");",
+      "mutated": "if (keys.length < 3) throw new Error(\".exclusive() requires at least two keys\");",
+      "reward": 0.125,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m9",
+      "operator": "delete-statement",
+      "line": "(inst, def) => {",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n\u001b[7m1305\u001b[0m     inst._zod.check = (payload) => {\n\u001b[7m    \u001b[0m \u001b[91m                       ~~~~~~~\u001b[0m\n\u001b[96msrc/v4/core/checks.ts\u001b[0m:\u001b[93m1308\u001b[0m:\u001b[93m23\u001b[0m - \u001b[91merror\u001b[0m\u001b[90m TS23"
+    }
+  ]
+}

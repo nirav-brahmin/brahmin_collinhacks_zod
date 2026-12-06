@@ -1,0 +1,105 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..9f40d20 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,11 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++// Output type of `ZodObject.rename()`: the object's output with every renamed key `K` replaced by `M[K]`.
++type $RenamedOutput<O, M> = util.Prettify<{
++  [K in keyof O as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: O[K];
++}>;
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1623,17 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Rename keys of this object. Input is validated against the original key names and output uses the new names.
++   * Returns a codec, so apply object-specific modifiers (`.strict()`, `.loose()`, `.extend()`, ...) before calling this.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<$RenamedOutput<core.output<this>, M>, $RenamedOutput<core.output<this>, M>>
++  >;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1689,70 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      const shape = this._zod.def.shape as Record<PropertyKey, unknown>;
++      const map = mapping as any as Record<PropertyKey, string | undefined>;
++      const isShapeKey = (key: PropertyKey) => Object.prototype.hasOwnProperty.call(shape, key);
++
++      // original key -> new key, for the keys that are actually renamed
++      const renames = new Map<PropertyKey, string>();
++      for (const key of Reflect.ownKeys(map)) {
++        const target = map[key];
++        if (target === undefined) continue;
++        if (!isShapeKey(key)) {
++          throw new Error(`Unrecognized key: "${String(key)}"`);
++        }
++        renames.set(key, target);
++      }
++
++      // new key -> original key
++      const sources = new Map<PropertyKey, PropertyKey>();
++      for (const [key, target] of renames) {
++        // a target may equal an existing key only if that key is itself renamed away (e.g. a swap)
++        if (isShapeKey(target) && !renames.has(target)) {
++          throw new Error(`rename collision: "${target}" is an existing key that is not renamed`);
++        }
++        if (sources.has(target)) {
++          throw new Error(
++            `rename collision: "${String(sources.get(target))}" and "${String(key)}" are both renamed to "${target}"`
++          );
++        }
++        sources.set(target, key);
++      }
++
++      // Parse direction: the object has already validated the original keys, so only move the output keys.
++      const forward = (value: any) => {
++        if (!util.isObject(value)) return value;
++        const out: Record<PropertyKey, unknown> = {};
++        for (const key of Reflect.ownKeys(value)) {
++          if (isShapeKey(key)) {
++            out[renames.get(key) ?? key] = value[key];
++          } else if (!sources.has(key)) {
++            // passthrough keys are copied unchanged, except one that shares a rename target: the renamed value wins
++            out[key] = value[key];
++          }
++        }
++        return out;
++      };
++
++      // Encode direction: map new keys back to original keys; the object then encodes its own shape.
++      const backward = (value: any) => {
++        if (!util.isObject(value)) return value;
++        const keys = Reflect.ownKeys(value);
++        const out: Record<PropertyKey, unknown> = {};
++        for (const key of keys) {
++          if (!sources.has(key)) out[key] = value[key];
++        }
++        // renamed values are written last so they win over a same-named key that is not a rename target
++        for (const key of keys) {
++          const source = sources.get(key);
++          if (source !== undefined) out[source] = value[key];
++        }
++        return out;
++      };
++
++      return codec(this as any, custom(), { decode: forward, encode: backward } as any) as any;
++    },
+   }
+ );
+ 

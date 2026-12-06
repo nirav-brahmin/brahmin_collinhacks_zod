@@ -1,0 +1,35 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..3fa2b12 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1100,6 +1100,11 @@ export interface _ZodNumber<Internals extends core.$ZodNumberInternals = core.$Z
+   multipleOf(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
+   /** @deprecated Use `.multipleOf()` instead. */
+   step(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
++  /**
++   * Clamps the value into the inclusive range `[min, max]` (an in-place overwrite step).
++   * Never produces an issue. Throws immediately if `min > max`.
++   */
++  clamp(min: number, max: number): this;
+ 
+   /** @deprecated In v4 and later, z.number() does not allow infinite values by default. This is a no-op. */
+   finite(params?: unknown): this;
+@@ -1176,6 +1181,18 @@ export const ZodNumber: core.$constructor<ZodNumber> = /*@__PURE__*/ core.$const
+     step(value, params) {
+       return this.check(checks.multipleOf(value, params));
+     },
++    clamp(min, max) {
++      if (min > max) {
++        throw new Error(`Invalid clamp range: min (${min}) must be less than or equal to max (${max})`);
++      }
++      return this.check(
++        checks.overwrite<number>((value) => {
++          if (value < min) return min;
++          if (value > max) return max;
++          return value;
++        })
++      );
++    },
+     finite() {
+       return this;
+     },

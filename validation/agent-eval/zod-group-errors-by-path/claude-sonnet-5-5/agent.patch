@@ -1,0 +1,63 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454..ee86383 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -23,6 +23,7 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  groupErrorsByPath,
+   TimePrecision,
+   util,
+   NEVER,
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4..8979103 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -530,6 +530,34 @@ export function toDotPath(_path: readonly (string | number | symbol | StandardSc
+   return segs.join("");
+ }
+ 
++/** Group a ZodError's issues by their full path, rendered as a dot-path string
++ * (e.g. `"address.street"`, `"items[0].qty"`). Root-level issues are grouped
++ * under the empty-string key `""`. Nested issues of `invalid_union`,
++ * `invalid_key` and `invalid_element` are not expanded. */
++export function groupErrorsByPath<T>(error: $ZodError<T>): Record<string, string[]>;
++export function groupErrorsByPath<T, U>(error: $ZodError<T>, mapper: (issue: $ZodIssue) => U): Record<string, U[]>;
++export function groupErrorsByPath<T, U>(
++  error: $ZodError<T>,
++  mapper: (issue: $ZodIssue) => U = (issue: $ZodIssue) => issue.message as U
++): Record<string, U[]> {
++  const result: Record<string, U[]> = {};
++  for (const issue of error.issues) {
++    const key = toDotPath(issue.path);
++    if (!Object.prototype.hasOwnProperty.call(result, key)) {
++      // defineProperty so keys like "__proto__" become real own properties
++      // instead of invoking the inherited prototype setter.
++      Object.defineProperty(result, key, {
++        value: [],
++        enumerable: true,
++        writable: true,
++        configurable: true,
++      });
++    }
++    result[key]!.push(mapper(issue));
++  }
++  return result;
++}
++
+ export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+   const lines: string[] = [];
+   // sort by path length
+diff --git a/packages/zod/src/v4/mini/external.ts b/packages/zod/src/v4/mini/external.ts
+index 8f41ffd..61b0e13 100644
+--- a/packages/zod/src/v4/mini/external.ts
++++ b/packages/zod/src/v4/mini/external.ts
+@@ -22,6 +22,7 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  groupErrorsByPath,
+   TimePrecision,
+   util,
+   NEVER,

@@ -1,0 +1,31 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..a9ed5220 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1100,6 +1100,12 @@ export interface _ZodNumber<Internals extends core.$ZodNumberInternals = core.$Z
+   multipleOf(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
+   /** @deprecated Use `.multipleOf()` instead. */
+   step(value: number, params?: string | core.$ZodCheckMultipleOfParams): this;
++  /** Inclusive range check. Equivalent to `.gte(min, params).lte(max, params)`. */
++  between(
++    min: number,
++    max: number,
++    params?: string | core.$ZodCheckGreaterThanParams | core.$ZodCheckLessThanParams
++  ): this;
+ 
+   /** @deprecated In v4 and later, z.number() does not allow infinite values by default. This is a no-op. */
+   finite(params?: unknown): this;
+@@ -1176,6 +1182,13 @@ export const ZodNumber: core.$constructor<ZodNumber> = /*@__PURE__*/ core.$const
+     step(value, params) {
+       return this.check(checks.multipleOf(value, params));
+     },
++    between(min, max, params) {
++      if (min > max) throw new Error("between(): min must be <= max");
++      return this.check(
++        checks.gte(min, params as string | core.$ZodCheckGreaterThanParams | undefined),
++        checks.lte(max, params as string | core.$ZodCheckLessThanParams | undefined)
++      );
++    },
+     finite() {
+       return this;
+     },

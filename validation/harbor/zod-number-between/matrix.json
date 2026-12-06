@@ -1,0 +1,22 @@
+{
+  "task": "zod-number-between",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 127.6,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-number-between-nop-20261206-102818",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-number-between-nop-20261206-102818/zod-number-between__niiEPbL/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-number-between -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between --job-name zod-number-between-nop-20261206-102818 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 127.4,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-number-between-oracle-20261206-103025",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-number-between-oracle-20261206-103025/zod-number-between__FPucfVn/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-number-between -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between --job-name zod-number-between-oracle-20261206-103025 --no-delete -y"
+  },
+  "ok": true
+}

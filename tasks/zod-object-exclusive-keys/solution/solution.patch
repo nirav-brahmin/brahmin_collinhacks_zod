@@ -1,0 +1,161 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..c8fc9088 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,9 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /** Rejects values where more than one of `keys` is present (or none, with `required: true`). */
++  exclusive(keys: readonly (keyof Shape & string)[], params?: string | core.$ZodCheckExclusiveKeysParams): this;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1676,16 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    exclusive(keys, params) {
++      if (keys.length < 2) throw new Error(".exclusive() requires at least two keys");
++      const shape = this._zod.def.shape;
++      for (const key of keys) {
++        if (!Object.prototype.hasOwnProperty.call(shape, key)) {
++          throw new Error(`Unrecognized key: "${String(key)}"`);
++        }
++      }
++      return this.check(core._exclusiveKeys(keys, params) as core.$ZodCheck<any>);
++    },
+   }
+ );
+ 
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d45..59c64195 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1146,6 +1146,19 @@ export function _mime(types: util.MimeTypes[], params?: string | $ZodCheckMimeTy
+   });
+ }
+ 
++export type $ZodCheckExclusiveKeysParams = CheckParams<checks.$ZodCheckExclusiveKeys, "keys" | "when">;
++// @__NO_SIDE_EFFECTS__
++export function _exclusiveKeys(
++  keys: readonly string[],
++  params?: string | $ZodCheckExclusiveKeysParams
++): checks.$ZodCheckExclusiveKeys {
++  return new checks.$ZodCheckExclusiveKeys({
++    check: "exclusive_keys",
++    ...util.normalizeParams(params),
++    keys: [...keys],
++  });
++}
++
+ // @__NO_SIDE_EFFECTS__
+ export function _overwrite<T>(tx: (input: T) => T): checks.$ZodCheckOverwrite<T> {
+   return new checks.$ZodCheckOverwrite({
+diff --git a/packages/zod/src/v4/core/checks.ts b/packages/zod/src/v4/core/checks.ts
+index c98cd9c0..cec75bea 100644
+--- a/packages/zod/src/v4/core/checks.ts
++++ b/packages/zod/src/v4/core/checks.ts
+@@ -1279,6 +1279,48 @@ export const $ZodCheckOverwrite: core.$constructor<$ZodCheckOverwrite> = /*@__PU
+ //     };
+ //   });
+ 
++///////////////////////////////////////
++/////    $ZodCheckExclusiveKeys    /////
++///////////////////////////////////////
++export interface $ZodCheckExclusiveKeysDef extends $ZodCheckDef {
++  check: "exclusive_keys";
++  keys: string[];
++  required?: boolean | undefined;
++}
++
++export interface $ZodCheckExclusiveKeysInternals extends $ZodCheckInternals<object> {
++  def: $ZodCheckExclusiveKeysDef;
++  issc: errors.$ZodIssueExclusiveKeys;
++}
++
++export interface $ZodCheckExclusiveKeys extends $ZodCheck<object> {
++  _zod: $ZodCheckExclusiveKeysInternals;
++}
++
++export const $ZodCheckExclusiveKeys: core.$constructor<$ZodCheckExclusiveKeys> = /*@__PURE__*/ core.$constructor(
++  "$ZodCheckExclusiveKeys",
++  (inst, def) => {
++    $ZodCheck.init(inst, def);
++
++    inst._zod.check = (payload) => {
++      const input = payload.value as Record<string, unknown>;
++      if (!input || typeof input !== "object") return;
++      const present = def.keys.filter(
++        (k) => Object.prototype.hasOwnProperty.call(input, k) && input[k] !== undefined
++      );
++      if (present.length === 1 || (present.length === 0 && !def.required)) return;
++      payload.issues.push({
++        code: "exclusive_keys",
++        keys: [...def.keys],
++        present,
++        input,
++        inst,
++        continue: !def.abort,
++      });
++    };
++  }
++);
++
+ export type $ZodChecks =
+   | $ZodCheckLessThan
+   | $ZodCheckGreaterThan
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4d..3123322a 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -128,6 +128,15 @@ export interface $ZodIssueInvalidValue<Input = unknown> extends $ZodIssueBase {
+   readonly input?: Input;
+ }
+ 
++export interface $ZodIssueExclusiveKeys extends $ZodIssueBase {
++  readonly code: "exclusive_keys";
++  /** The mutually exclusive keys, in the order they were declared. */
++  readonly keys: string[];
++  /** The declared keys present in the parsed value, in declaration order. */
++  readonly present: string[];
++  readonly input?: Record<string, unknown>;
++}
++
+ export interface $ZodIssueCustom extends $ZodIssueBase {
+   readonly code: "custom";
+   readonly params?: Record<string, any> | undefined;
+@@ -190,6 +199,7 @@ export type $ZodIssue =
+   | $ZodIssueInvalidKey
+   | $ZodIssueInvalidElement
+   | $ZodIssueInvalidValue
++  | $ZodIssueExclusiveKeys
+   | $ZodIssueCustom;
+ 
+ export type $ZodIssueCode = $ZodIssue["code"];
+diff --git a/packages/zod/src/v4/core/util.ts b/packages/zod/src/v4/core/util.ts
+index 747494ab..a0e3277d 100644
+--- a/packages/zod/src/v4/core/util.ts
++++ b/packages/zod/src/v4/core/util.ts
+@@ -917,6 +917,7 @@ export function finalizeIssue(
+       unwrapMessage(schemaError?.(iss as never)) ??
+       unwrapMessage(ctx?.error?.(iss as never)) ??
+       unwrapMessage(config.customError?.(iss)) ??
++      exclusiveKeysMessage(iss) ??
+       unwrapMessage(config.localeError?.(iss)) ??
+       "Invalid input");
+ 
+@@ -929,6 +930,12 @@ export function finalizeIssue(
+   return rest;
+ }
+ 
++function exclusiveKeysMessage(iss: errors.$ZodRawIssue): string | undefined {
++  if (iss.code !== "exclusive_keys") return undefined;
++  const { keys, present } = iss as unknown as { keys: string[]; present: string[] };
++  return `Expected ${present.length ? "at most" : "exactly"} one of: ${keys.join(", ")}`;
++}
++
+ export function getSizableOrigin(input: any): "set" | "map" | "file" | "unknown" {
+   if (input instanceof Set) return "set";
+   if (input instanceof Map) return "map";

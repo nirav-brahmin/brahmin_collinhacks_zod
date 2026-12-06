@@ -1,0 +1,19 @@
+{
+  "task": "zod-object-rename-keys-h1",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 96.3,
+  "patch_lines": 134,
+  "reward": 1.0,
+  "status": "graded",
+  "f2p_passed": 13,
+  "f2p_total": 13,
+  "regressions": 0,
+  "failed_feature_tests": [],
+  "regraded_from": {
+    "reward": 0.0,
+    "note": "agent patch does not build: build failed:\n\u2705 Created v4/locales/package.json\n\u2705 Created v4/mini/package.json\n\u2705 Created v4-mini/package.json\n\n\u2728 Done! All stub package.json files have been created.\n./src/v4/classic/schemas.ts:1773:9 lint/correctness/noUnnecessaryContinue  FIXABLE  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Unnecessary continue stateme"
+  }
+}

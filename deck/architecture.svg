@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="aGrey" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#6B7280"/>
+    </marker>
+    <marker id="aAccent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4338CA"/>
+    </marker>
+    <marker id="aGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#15803D"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="900" fill="#FFFFFF"/>
+
+  <!-- Title -->
+  <text x="40" y="64" font-size="34" font-weight="700" fill="#111827">Coding Task Factory: end-to-end pipeline</text>
+  <text x="40" y="100" font-size="19" fill="#4B5563">zod @ pinned commit  →  validated Harbor 0.25 feature tasks</text>
+
+  <!-- Loop 1: pre-check self-repair (Pre-check -> Generate) -->
+  <path d="M1450,190 V150 H1190 V184" fill="none" stroke="#4338CA" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aAccent)"/>
+  <text x="1320" y="140" font-size="18" font-weight="600" fill="#4338CA" text-anchor="middle">fail: errors fed back (≤ 3)</text>
+
+  <!-- Loop 2: generator-vs-solver hardening (Hardening -> Generate) -->
+  <path d="M410,500 V415 H1190 V336" fill="none" stroke="#4338CA" stroke-width="3" stroke-dasharray="9 6" marker-end="url(#aAccent)"/>
+  <text x="800" y="400" font-size="18" font-weight="600" fill="#4338CA" text-anchor="middle">solver scores 1.0  →  generator adds rules</text>
+
+  <!-- Row 1 forward arrows -->
+  <g stroke="#6B7280" stroke-width="2.5" fill="none" marker-end="url(#aGrey)">
+    <path d="M260,260 H296"/>
+    <path d="M520,260 H556"/>
+    <path d="M780,260 H816"/>
+    <path d="M1040,260 H1076"/>
+    <path d="M1300,260 H1336"/>
+    <!-- turn down to row 2 -->
+    <path d="M1450,330 V496"/>
+    <!-- Row 2 (right to left) -->
+    <path d="M1340,570 H1304"/>
+    <path d="M1080,570 H1044"/>
+    <path d="M820,570 H784"/>
+    <path d="M560,570 H524"/>
+    <path d="M300,570 H264"/>
+    <!-- Harbor gate reject -->
+    <path d="M1190,640 V696"/>
+  </g>
+  <path d="M150,640 V696" stroke="#15803D" stroke-width="2.5" fill="none" marker-end="url(#aGreen)"/>
+
+  <!-- ===== Row 1 ===== -->
+  <!-- 01 Baseline -->
+  <g>
+    <rect x="40" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="58" y="224" font-size="17" font-weight="600" fill="#9CA3AF">01</text>
+    <text x="58" y="256" font-size="22" font-weight="700" fill="#111827">Baseline</text>
+    <text x="58" y="286" font-size="18" fill="#4B5563">2,649 stable tests</text>
+    <text x="58" y="310" font-size="18" fill="#4B5563">flakes quarantined</text>
+  </g>
+  <!-- 02 Analyze -->
+  <g>
+    <rect x="300" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="318" y="224" font-size="17" font-weight="600" fill="#9CA3AF">02</text>
+    <text x="318" y="256" font-size="22" font-weight="700" fill="#111827">Analyze API</text>
+    <text x="318" y="286" font-size="18" fill="#4B5563">public surface of</text>
+    <text x="318" y="310" font-size="18" fill="#4B5563">zod @ base commit</text>
+  </g>
+  <!-- 03 Ideate -->
+  <g>
+    <rect x="560" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="578" y="224" font-size="17" font-weight="600" fill="#9CA3AF">03</text>
+    <rect x="712" y="206" width="52" height="26" rx="13" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="738" y="225" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">LLM</text>
+    <text x="578" y="256" font-size="22" font-weight="700" fill="#111827">Ideation</text>
+    <text x="578" y="286" font-size="18" fill="#4B5563">6 behaviour</text>
+    <text x="578" y="310" font-size="18" fill="#4B5563">categories</text>
+  </g>
+  <!-- 04 Novelty gate -->
+  <g>
+    <rect x="820" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="838" y="224" font-size="17" font-weight="600" fill="#9CA3AF">04</text>
+    <text x="838" y="256" font-size="22" font-weight="700" fill="#111827">Novelty gate</text>
+    <text x="838" y="286" font-size="18" fill="#4B5563">git grep vs newer</text>
+    <text x="838" y="310" font-size="18" fill="#4B5563">release + main</text>
+  </g>
+  <!-- 05 Generate -->
+  <g>
+    <rect x="1080" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#4338CA" stroke-width="2"/>
+    <text x="1098" y="224" font-size="17" font-weight="600" fill="#9CA3AF">05</text>
+    <rect x="1232" y="206" width="52" height="26" rx="13" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="1258" y="225" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">LLM</text>
+    <text x="1098" y="256" font-size="22" font-weight="700" fill="#111827">Generate</text>
+    <text x="1098" y="286" font-size="18" fill="#4B5563">spec, solution.patch</text>
+    <text x="1098" y="310" font-size="18" fill="#4B5563">hidden vitest tests</text>
+  </g>
+  <!-- 06 Pre-check -->
+  <g>
+    <rect x="1340" y="190" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="1358" y="224" font-size="17" font-weight="600" fill="#9CA3AF">06</text>
+    <text x="1358" y="256" font-size="22" font-weight="700" fill="#111827">Pre-check</text>
+    <text x="1358" y="286" font-size="18" fill="#4B5563">offline Docker run</text>
+    <text x="1358" y="310" font-size="18" fill="#4B5563">nop fail, oracle pass</text>
+  </g>
+
+  <!-- ===== Row 2 (right to left) ===== -->
+  <!-- 07 Package -->
+  <g>
+    <rect x="1340" y="500" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="1358" y="534" font-size="17" font-weight="600" fill="#9CA3AF">07</text>
+    <text x="1358" y="566" font-size="22" font-weight="700" fill="#111827">Package</text>
+    <text x="1358" y="596" font-size="18" fill="#4B5563">Harbor 0.25</text>
+    <text x="1358" y="620" font-size="18" fill="#4B5563">task folder</text>
+  </g>
+  <!-- 08 Harbor gate -->
+  <g>
+    <rect x="1080" y="500" width="220" height="140" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="3.5"/>
+    <text x="1098" y="534" font-size="17" font-weight="600" fill="#15803D">08</text>
+    <rect x="1184" y="514" width="100" height="26" rx="13" fill="#15803D"/>
+    <text x="1234" y="533" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">HARD GATE</text>
+    <text x="1098" y="566" font-size="22" font-weight="700" fill="#14532D">Harbor matrix</text>
+    <text x="1098" y="596" font-size="18" font-weight="600" fill="#166534">nop = 0.0</text>
+    <text x="1098" y="620" font-size="18" font-weight="600" fill="#166534">oracle = 1.0</text>
+  </g>
+  <!-- 09 Mutation gate -->
+  <g>
+    <rect x="820" y="500" width="220" height="140" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="3.5"/>
+    <text x="838" y="534" font-size="17" font-weight="600" fill="#15803D">09</text>
+    <rect x="924" y="514" width="100" height="26" rx="13" fill="#15803D"/>
+    <text x="974" y="533" font-size="15" font-weight="700" fill="#FFFFFF" text-anchor="middle">HARD GATE</text>
+    <text x="838" y="566" font-size="22" font-weight="700" fill="#14532D">Mutation test</text>
+    <text x="838" y="596" font-size="18" font-weight="600" fill="#166534">broken patches</text>
+    <text x="838" y="620" font-size="18" font-weight="600" fill="#166534">must score &lt; 1.0</text>
+  </g>
+  <!-- 10 Strengthen -->
+  <g>
+    <rect x="560" y="500" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="578" y="534" font-size="17" font-weight="600" fill="#9CA3AF">10</text>
+    <rect x="712" y="516" width="52" height="26" rx="13" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="738" y="535" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">LLM</text>
+    <text x="578" y="566" font-size="22" font-weight="700" fill="#111827">Strengthen</text>
+    <text x="578" y="596" font-size="18" fill="#4B5563">tests target</text>
+    <text x="578" y="620" font-size="18" fill="#4B5563">surviving mutants</text>
+  </g>
+  <!-- 11 Hardening -->
+  <g>
+    <rect x="300" y="500" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#4338CA" stroke-width="2"/>
+    <text x="318" y="534" font-size="17" font-weight="600" fill="#9CA3AF">11</text>
+    <rect x="434" y="516" width="70" height="26" rx="13" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="469" y="535" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">AGENT</text>
+    <text x="318" y="566" font-size="22" font-weight="700" fill="#111827">Hardening</text>
+    <text x="318" y="596" font-size="18" fill="#4B5563">Claude Haiku 5.5</text>
+    <text x="318" y="620" font-size="18" fill="#4B5563">attempts the task</text>
+  </g>
+  <!-- 12 Report -->
+  <g>
+    <rect x="40" y="500" width="220" height="140" rx="14" fill="#F9FAFB" stroke="#D1D5DB" stroke-width="2"/>
+    <text x="58" y="534" font-size="17" font-weight="600" fill="#9CA3AF">12</text>
+    <text x="58" y="566" font-size="22" font-weight="700" fill="#111827">Report + viewer</text>
+    <text x="58" y="596" font-size="18" fill="#4B5563">REPORT.md, JSON,</text>
+    <text x="58" y="620" font-size="18" fill="#4B5563">static HTML viewer</text>
+  </g>
+
+  <!-- Outcomes -->
+  <rect x="40" y="700" width="300" height="48" rx="24" fill="#15803D"/>
+  <text x="190" y="731" font-size="19" font-weight="700" fill="#FFFFFF" text-anchor="middle">Validated Harbor tasks</text>
+
+  <rect x="1090" y="700" width="200" height="48" rx="24" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1.5"/>
+  <text x="1190" y="731" font-size="18" font-weight="600" fill="#4B5563" text-anchor="middle">fail → rejected</text>
+
+  <!-- Legend -->
+  <line x1="40" y1="800" x2="1560" y2="800" stroke="#E5E7EB" stroke-width="1.5"/>
+  <g font-size="18" fill="#4B5563">
+    <path d="M40,845 H96" stroke="#6B7280" stroke-width="2.5" fill="none" marker-end="url(#aGrey)"/>
+    <text x="110" y="851">pipeline flow</text>
+
+    <path d="M270,845 H326" stroke="#4338CA" stroke-width="3" stroke-dasharray="9 6" fill="none" marker-end="url(#aAccent)"/>
+    <text x="340" y="851">feedback loop</text>
+
+    <rect x="510" y="830" width="44" height="30" rx="7" fill="#F0FDF4" stroke="#15803D" stroke-width="3"/>
+    <text x="568" y="851">hard gate: must pass to ship</text>
+
+    <rect x="850" y="832" width="52" height="26" rx="13" fill="#EEF2FF" stroke="#4338CA" stroke-width="1.5"/>
+    <text x="876" y="851" font-size="15" font-weight="700" fill="#4338CA" text-anchor="middle">LLM</text>
+    <text x="916" y="851">model-driven step</text>
+
+  </g>
+</svg>

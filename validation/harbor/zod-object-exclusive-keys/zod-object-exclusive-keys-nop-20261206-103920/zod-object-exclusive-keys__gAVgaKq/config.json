@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-object-exclusive-keys"
+    },
+    "trial_name": "zod-object-exclusive-keys__gAVgaKq",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-exclusive-keys/zod-object-exclusive-keys-nop-20261206-103920",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "787ea333-59c8-432d-ad85-a9ea90152ccc"
+}

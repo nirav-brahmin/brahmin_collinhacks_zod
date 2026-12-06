@@ -1,0 +1,33 @@
+{
+  "base_commit": "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653",
+  "base_tag": "v4.5.4",
+  "runs": 4,
+  "method": "1 solo + 3 concurrent clean runs; a test is a regression test only if it passed in all 4; bundle-size suites (packages/treeshake, packages/resolution) excluded as a whole because they rebuild bundles and time out under load",
+  "total_ids": 2666,
+  "stable_passing": 2649,
+  "quarantined": [
+    "packages/resolution/attw.test.ts::Are The Types Wrong (attw) tests should run attw --pack node_modules/zod and check output",
+    "packages/treeshake/bundle-size.test.ts::a mini bundle carries nothing from features it never uses",
+    "packages/treeshake/bundle-size.test.ts::zod-mini-boolean stays under 2974 gzipped bytes",
+    "packages/treeshake/bundle-size.test.ts::zod-mini-object stays under 4561 gzipped bytes",
+    "packages/treeshake/bundle-size.test.ts::zod-mini-string stays under 3448 gzipped bytes",
+    "packages/treeshake/default-locale.test.ts::a tree-shaken bundle keeps the default English locale",
+    "packages/treeshake/default-locale.test.ts::an explicitly configured locale still wins in a tree-shaken bundle",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a default import of zod",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a default import of zod/v4",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a named import of zod",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a named import of zod/v4",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking keeps the one locale used via zod, and only that one",
+    "packages/treeshake/locale-treeshake.test.ts::locale tree-shaking keeps the one locale used via zod/v4, and only that one",
+    "packages/zod/src/v4/classic/tests/redos.test.ts::no built-in pattern is ReDoS-vulnerable",
+    "packages/zod/src/v4/classic/tests/to-json-schema.test.ts::a registry of records with numeric keys converts in linear time",
+    "packages/zod/src/v4/classic/tests/to-json-schema.test.ts::large registry converts in linear time",
+    "packages/zod/src/v4/core/tests/compile-differential.test.ts::assert mode agrees with the parser and the runtime across generated schemas"
+  ],
+  "quarantined_files": [
+    "packages/resolution/attw.test.ts",
+    "packages/treeshake/bundle-size.test.ts",
+    "packages/treeshake/default-locale.test.ts",
+    "packages/treeshake/locale-treeshake.test.ts"
+  ]
+}

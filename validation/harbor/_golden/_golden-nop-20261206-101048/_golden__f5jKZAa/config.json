@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/_golden"
+    },
+    "trial_name": "_golden__f5jKZAa",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/_golden/_golden-nop-20261206-101048",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "bc17196c-9ad7-45b3-a996-b52bc2988297"
+}

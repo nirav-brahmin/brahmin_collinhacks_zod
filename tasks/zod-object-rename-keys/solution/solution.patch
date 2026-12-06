@@ -1,0 +1,93 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..dd06a46b 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,6 +1618,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /** Validates input under the original key names and emits output with the keys renamed according to `mapping`. */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<util.RenameKeys<core.output<this>, M>, util.RenameKeys<core.output<this>, M>>
++  >;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,9 +1681,57 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      return renameKeys(this, mapping as Record<string, string>) as any;
++    },
+   }
+ );
+ 
++function renameKeys(schema: ZodObject, mapping: Record<string, string>): ZodCodec {
++  const shape = schema._zod.def.shape;
++  const has = (obj: object, key: PropertyKey) => Object.prototype.hasOwnProperty.call(obj, key);
++  const forward = new Map<string, string>();
++  const reverse = new Map<string, string>();
++  for (const oldKey of Object.keys(mapping)) {
++    if (!has(shape, oldKey)) throw new Error(`Unrecognized key: "${oldKey}"`);
++    const newKey = mapping[oldKey];
++    if (typeof newKey !== "string") throw new Error(`Invalid rename target for key "${oldKey}": expected a string`);
++    if (reverse.has(newKey)) throw new Error(`rename collision: multiple keys map to "${newKey}"`);
++    if (has(shape, newKey) && !has(mapping, newKey)) {
++      throw new Error(`rename collision: "${newKey}" is already a key in the shape`);
++    }
++    forward.set(oldKey, newKey);
++    reverse.set(newKey, oldKey);
++  }
++
++  // `map` renames keys; a key that is a target of `map` but not itself renamed is dropped, so the renamed value wins
++  const remap = (value: unknown, map: Map<string, string>, targets: Map<string, string>): unknown => {
++    if (!util.isObject(value)) return value;
++    const out: Record<PropertyKey, unknown> = {};
++    for (const key of Reflect.ownKeys(value)) {
++      if (!Object.prototype.propertyIsEnumerable.call(value, key)) continue;
++      if (typeof key === "string") {
++        const target = map.get(key);
++        if (target !== undefined) {
++          util.assignProp(out, target, value[key]);
++          continue;
++        }
++        if (targets.has(key)) continue;
++      }
++      util.assignProp(out, key, value[key as any]);
++    }
++    return out;
++  };
++
++  return new ZodCodec({
++    type: "pipe",
++    in: schema as any as core.$ZodType,
++    out: custom() as any as core.$ZodType,
++    transform: ((value: unknown) => remap(value, forward, reverse)) as any,
++    reverseTransform: ((value: unknown) => remap(value, reverse, forward)) as any,
++  }) as any;
++}
++
+ export function object<T extends core.$ZodLooseShape = Partial<Record<never, core.SomeType>>>(
+   shape?: T,
+   params?: string | core.$ZodObjectParams
+diff --git a/packages/zod/src/v4/core/util.ts b/packages/zod/src/v4/core/util.ts
+index 747494ab..4139ea68 100644
+--- a/packages/zod/src/v4/core/util.ts
++++ b/packages/zod/src/v4/core/util.ts
+@@ -183,6 +183,11 @@ export type Extend<A extends SomeObject, B extends SomeObject> = Flatten<
+       }
+ >;
+ 
++/** Renames the keys of `T` according to `M` (old key -> new key), preserving value types and modifiers. */
++export type RenameKeys<T, M> = Flatten<{
++  [K in keyof T as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: T[K];
++}>;
++
+ export type TupleItems = ReadonlyArray<schemas.SomeType>;
+ export type AnyFunc = (...args: any[]) => any;
+ export type IsProp<T, K extends keyof T> = T[K] extends AnyFunc ? never : K;

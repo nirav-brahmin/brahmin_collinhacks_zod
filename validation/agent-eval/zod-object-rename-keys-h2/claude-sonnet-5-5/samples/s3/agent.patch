@@ -1,0 +1,100 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..f85209d 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1618,8 +1618,17 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /** Validate under the original key names, emit (and encode from) renamed keys. Apply `.strict()`, `.extend()` etc. before calling. */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenamedOutput<core.output<this>, M>, RenamedOutput<core.output<this>, M>>>;
+ }
+ 
++export type RenamedOutput<O, M> = {
++  [K in keyof O as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: O[K];
++};
++
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+   "ZodObject",
+   (inst, def) => {
+@@ -1673,6 +1682,77 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping: any): any {
++      const isPlain =
++        typeof mapping === "object" &&
++        mapping !== null &&
++        !Array.isArray(mapping) &&
++        (() => {
++          const proto = Object.getPrototypeOf(mapping);
++          return proto === null || Object.getPrototypeOf(proto) === null;
++        })();
++      if (!isPlain) throw new Error("Invalid input to rename: expected a plain object");
++
++      const has = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
++      const shape = this._zod.def.shape as Record<string, unknown>;
++      const origToNew = new Map<string, string>();
++      for (const key of Object.keys(mapping)) {
++        if (!has(shape, key)) throw new Error(`Unrecognized key: "${key}"`);
++        const target = mapping[key];
++        if (target === undefined) continue;
++        if (typeof target !== "string" || target === "__proto__") {
++          throw new Error(`Invalid rename target for key "${key}": expected a string other than "__proto__"`);
++        }
++        origToNew.set(key, target);
++      }
++      const newToOrig = new Map<string, string>();
++      for (const [orig, target] of origToNew) {
++        if ((has(shape, target) && !origToNew.has(target)) || newToOrig.has(target)) {
++          throw new Error(`rename collision: multiple keys would be emitted as "${target}"`);
++        }
++        newToOrig.set(target, orig);
++      }
++
++      const copySymbols = (src: any, dst: any) => {
++        for (const sym of Object.getOwnPropertySymbols(src)) {
++          if (Object.prototype.propertyIsEnumerable.call(src, sym)) {
++            Object.defineProperty(dst, sym, { value: src[sym], enumerable: true, writable: true, configurable: true });
++          }
++        }
++      };
++      const set = (dst: any, k: string, v: unknown) =>
++        Object.defineProperty(dst, k, { value: v, enumerable: true, writable: true, configurable: true });
++
++      return new ZodCodec({
++        type: "pipe",
++        in: this as any,
++        out: custom() as any,
++        transform: ((value: any) => {
++          if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++          const out: any = {};
++          for (const k of Object.keys(value)) {
++            const renamed = origToNew.get(k);
++            if (renamed !== undefined) set(out, renamed, value[k]);
++            else if (newToOrig.has(k)) continue; // passthrough key shadowed by a rename target
++            else set(out, k, value[k]);
++          }
++          copySymbols(value, out);
++          return out;
++        }) as any,
++        reverseTransform: ((value: any) => {
++          if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
++          const out: any = {};
++          for (const k of Object.keys(value)) {
++            const orig = newToOrig.get(k);
++            if (orig !== undefined) set(out, orig, value[k]);
++            else if (origToNew.has(k)) continue; // original name ignored when encoding
++            else set(out, k, value[k]);
++          }
++          copySymbols(value, out);
++          return out;
++        }) as any,
++      }) as any;
++    },
+   }
+ );
+ 

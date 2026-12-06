@@ -1,0 +1,120 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..05e69d2 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,22 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++type RenameObjectKeys<T, M> = {
++  [K in keyof T as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: T[K];
++};
++
++function _setOwn(obj: Record<PropertyKey, unknown>, key: PropertyKey, value: unknown): void {
++  if (key === "__proto__") {
++    Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++  } else {
++    obj[key as any] = value;
++  }
++}
++
++function _ownEnumerableKeys(obj: object): PropertyKey[] {
++  return Reflect.ownKeys(obj).filter((k) => Object.prototype.propertyIsEnumerable.call(obj, k));
++}
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1634,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /** Validates input using the original key names and emits output using the new key names. */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<RenameObjectKeys<core.output<this>, M>, RenameObjectKeys<core.output<this>, M>>
++  >;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,6 +1697,77 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      const shape = this._zod.def.shape as Record<string, unknown>;
++      const hasShapeKey = (k: string) => Object.prototype.hasOwnProperty.call(shape, k);
++      const forward = new Map<string, string>(); // original -> new
++      const m = (mapping ?? {}) as Record<string, unknown>;
++
++      for (const key of Object.keys(m)) {
++        if (!hasShapeKey(key)) {
++          throw new Error(`Unrecognized key: "${key}"`);
++        }
++        const target = m[key];
++        if (target === undefined) continue;
++        if (typeof target !== "string" || target === "__proto__") {
++          throw new Error(
++            `Invalid rename target for key "${key}": expected a string other than "__proto__", received ${
++              typeof target === "string" ? `"${target}"` : target === null ? "null" : typeof target
++            }`
++          );
++        }
++        forward.set(key, target);
++      }
++
++      const reverse = new Map<string, string>(); // new -> original
++      for (const [from, to] of forward) {
++        if (reverse.has(to)) {
++          throw new Error(
++            `rename collision: keys "${reverse.get(to)}" and "${from}" are both renamed to "${to}"`
++          );
++        }
++        if (hasShapeKey(to) && !forward.has(to)) {
++          throw new Error(`rename collision: key "${from}" is renamed to "${to}", which is an existing key in the shape`);
++        }
++        reverse.set(to, from);
++      }
++
++      const decode = (value: any) => {
++        const out: Record<PropertyKey, unknown> = {};
++        for (const k of _ownEnumerableKeys(value)) {
++          if (typeof k === "string") {
++            const renamed = forward.get(k);
++            if (renamed !== undefined) {
++              _setOwn(out, renamed, value[k]);
++              continue;
++            }
++            // passthrough key colliding with a rename target: renamed value wins
++            if (reverse.has(k)) continue;
++          }
++          _setOwn(out, k, value[k]);
++        }
++        return out;
++      };
++
++      const encode = (value: any) => {
++        const out: Record<PropertyKey, unknown> = {};
++        for (const k of _ownEnumerableKeys(value)) {
++          if (typeof k === "string") {
++            const original = reverse.get(k);
++            if (original !== undefined) {
++              _setOwn(out, original, value[k]);
++              continue;
++            }
++            // original names of renamed keys are not valid in the renamed representation
++            if (forward.has(k)) continue;
++          }
++          _setOwn(out, k, value[k]);
++        }
++        return out;
++      };
++
++      return codec(this, custom<any>(), { decode, encode } as any) as any;
++    },
+   }
+ );
+ 

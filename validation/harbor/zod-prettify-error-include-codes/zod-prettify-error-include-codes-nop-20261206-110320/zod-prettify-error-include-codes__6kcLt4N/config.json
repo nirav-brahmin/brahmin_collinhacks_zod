@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-prettify-error-include-codes"
+    },
+    "trial_name": "zod-prettify-error-include-codes__6kcLt4N",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes/zod-prettify-error-include-codes-nop-20261206-110320",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "ddb9b2e3-1919-46f1-8086-36b9f6c8fe02"
+}

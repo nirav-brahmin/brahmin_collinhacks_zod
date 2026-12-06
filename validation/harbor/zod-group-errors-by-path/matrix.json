@@ -1,0 +1,22 @@
+{
+  "task": "zod-group-errors-by-path",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 128.3,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path/zod-group-errors-by-path-nop-20261206-102255",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path/zod-group-errors-by-path-nop-20261206-102255/zod-group-errors-by-path__gqsJYy2/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-group-errors-by-path -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path --job-name zod-group-errors-by-path-nop-20261206-102255 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 127.0,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path/zod-group-errors-by-path-oracle-20261206-102503",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path/zod-group-errors-by-path-oracle-20261206-102503/zod-group-errors-by-path__qRVsyXi/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-group-errors-by-path -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path --job-name zod-group-errors-by-path-oracle-20261206-102503 --no-delete -y"
+  },
+  "ok": true
+}

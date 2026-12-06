@@ -1,0 +1,60 @@
+{
+  "task": "_golden",
+  "mutants": 5,
+  "killed": 5,
+  "invalid_mutants": 0,
+  "killed_by_tests": 4,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "drop-trim",
+      "line": "return _overwrite((input) => input.replace(/\\s+/g, \" \").trim());",
+      "mutated": "return _overwrite((input) => input.replace(/\\s+/g, \" \"));",
+      "reward": 0.2857,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 5
+    },
+    {
+      "id": "m2",
+      "operator": "regex-plus-to-star",
+      "line": "return _overwrite((input) => input.replace(/\\s+/g, \" \").trim());",
+      "mutated": "return _overwrite((input) => input.replace(/\\s*/g, \" \").trim());",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m3",
+      "operator": "empty-string-literal",
+      "line": "return _overwrite((input) => input.replace(/\\s+/g, \" \").trim());",
+      "mutated": "return _overwrite((input) => input.replace(/\\s+/g, \"\").trim());",
+      "reward": 0.1429,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 6
+    },
+    {
+      "id": "m4",
+      "operator": "return-early",
+      "line": "return this.check(checks.collapseWhitespace());",
+      "mutated": "return undefined as any;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 7
+    },
+    {
+      "id": "m5",
+      "operator": "delete-statement",
+      "line": "return this.check(checks.collapseWhitespace());",
+      "mutated": "(removed)",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/locales\"      \u2502 ./src/locales/index.ts          \u2551\n   \u2551 \"zod/v3\"           \u2502 ./src/v3/index.ts               \u2551\n   \u2551 \"zod/v4\"           \u2502 ./src/v4/index.ts               \u2551\n   \u2551 \""
+    }
+  ]
+}

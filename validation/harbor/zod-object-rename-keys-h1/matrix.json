@@ -1,0 +1,22 @@
+{
+  "task": "zod-object-rename-keys-h1",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 130.9,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1/zod-object-rename-keys-h1-nop-20261206-105127",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1/zod-object-rename-keys-h1-nop-20261206-105127/zod-object-rename-keys-h1__ekPzGvy/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-object-rename-keys-h1 -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1 --job-name zod-object-rename-keys-h1-nop-20261206-105127 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 129.9,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1/zod-object-rename-keys-h1-oracle-20261206-105338",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1/zod-object-rename-keys-h1-oracle-20261206-105338/zod-object-rename-keys-h1__nkedjbm/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-object-rename-keys-h1 -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h1 --job-name zod-object-rename-keys-h1-oracle-20261206-105338 --no-delete -y"
+  },
+  "ok": true
+}

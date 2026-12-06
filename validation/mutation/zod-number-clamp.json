@@ -1,0 +1,60 @@
+{
+  "task": "zod-number-clamp",
+  "mutants": 5,
+  "killed": 5,
+  "invalid_mutants": 0,
+  "killed_by_tests": 5,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "swap-min-max",
+      "line": "if (min > max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);",
+      "mutated": "if (max > max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m2",
+      "operator": "lt-to-lte",
+      "line": "return this.check(checks.overwrite((v: number) => (v < min ? min : v > max ? max : v)));",
+      "mutated": "return this.check(checks.overwrite((v: number) => (v <= min ? min : v > max ? max : v)));",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m3",
+      "operator": "gt-to-gte",
+      "line": "if (min > max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);",
+      "mutated": "if (min >= max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    },
+    {
+      "id": "m4",
+      "operator": "return-early",
+      "line": "return this.check(checks.overwrite((v: number) => (v < min ? min : v > max ? max : v)));",
+      "mutated": "return undefined as any;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 8
+    },
+    {
+      "id": "m5",
+      "operator": "delete-statement",
+      "line": "if (min > max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);",
+      "mutated": "(removed)",
+      "reward": 0.875,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 1
+    }
+  ]
+}

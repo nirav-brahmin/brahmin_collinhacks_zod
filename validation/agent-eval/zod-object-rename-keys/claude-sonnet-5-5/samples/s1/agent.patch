@@ -1,0 +1,131 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..260e51b 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,11 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++/** Output type of `ZodObject#rename()`: keys of `O` present in `M` are replaced by `M[K]`. */
++export type RenameKeys<O, M> = {
++  [K in keyof O as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: O[K];
++};
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1623,14 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Validates input using the original key names and emits output with the keys renamed according to `mapping`.
++   * Returns a codec; apply object modifiers (`.strict()`, `.extend()`, etc.) before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<this, ZodCustom<RenameKeys<core.output<this>, M>, RenameKeys<core.output<this>, M>>>;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,9 +1686,99 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      return _renameObject(this, mapping as Record<string, unknown>) as any;
++    },
+   }
+ );
+ 
++function _renameObject(schema: ZodObject, mapping: Record<string, unknown>): ZodCodec {
++  const shape = schema._zod.def.shape;
++  const hasOwn = (obj: object, key: string) => Object.prototype.hasOwnProperty.call(obj, key);
++  const setKey = (obj: Record<string, unknown>, key: string, value: unknown) => {
++    if (key === "__proto__") {
++      Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++    } else {
++      obj[key] = value;
++    }
++  };
++
++  const mappingKeys = Object.keys(mapping);
++  for (const key of mappingKeys) {
++    if (!hasOwn(shape, key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++  }
++
++  // original -> new
++  const forward = new Map<string, string>();
++  for (const key of mappingKeys) {
++    const target = mapping[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string") {
++      throw new Error(`Invalid rename target for key "${key}": expected a string`);
++    }
++    forward.set(key, target);
++  }
++
++  // new -> original
++  const reverse = new Map<string, string>();
++  forward.forEach((target, original) => {
++    if (hasOwn(shape, target) && !forward.has(target)) {
++      throw new Error(
++        `rename collision: "${original}" cannot be renamed to "${target}" because "${target}" is an existing key that is not renamed`
++      );
++    }
++    const existing = reverse.get(target);
++    if (existing !== undefined) {
++      throw new Error(`rename collision: "${existing}" and "${original}" are both renamed to "${target}"`);
++    }
++    reverse.set(target, original);
++  });
++
++  const shapeKeys = Object.keys(shape);
++
++  const decode = (value: any): any => {
++    if (typeof value !== "object" || value === null) return value;
++    const out: Record<string, unknown> = {};
++    for (const key of shapeKeys) {
++      if (!hasOwn(value, key)) continue;
++      setKey(out, forward.get(key) ?? key, value[key]);
++    }
++    for (const key of Object.keys(value)) {
++      if (hasOwn(shape, key)) continue;
++      // passthrough keys colliding with a rename target are dropped
++      if (reverse.has(key)) continue;
++      setKey(out, key, value[key]);
++    }
++    return out;
++  };
++
++  const encode = (value: any): any => {
++    if (typeof value !== "object" || value === null) return value;
++    const out: Record<string, unknown> = {};
++    for (const key of shapeKeys) {
++      const source = forward.get(key) ?? key;
++      if (!hasOwn(value, source)) continue;
++      setKey(out, key, value[source]);
++    }
++    for (const key of Object.keys(value)) {
++      if (reverse.has(key)) continue;
++      if (hasOwn(shape, key)) continue;
++      setKey(out, key, value[key]);
++    }
++    return out;
++  };
++
++  return new ZodCodec({
++    type: "pipe",
++    in: schema as any as core.$ZodType,
++    out: custom() as any as core.$ZodType,
++    transform: decode as any,
++    reverseTransform: encode as any,
++  });
++}
++
+ export function object<T extends core.$ZodLooseShape = Partial<Record<never, core.SomeType>>>(
+   shape?: T,
+   params?: string | core.$ZodObjectParams

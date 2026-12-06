@@ -1,0 +1,135 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..b976179 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1524,6 +1524,11 @@ export type SafeExtendShape<Base extends core.$ZodShape, Ext extends core.$ZodLo
+     : Ext[K];
+ };
+ 
++/** Output type of `ZodObject.rename()`: keys of `O` remapped according to `M`, preserving value types and optionality. */
++export type RenameObjectKeys<O, M> = {
++  [K in keyof O as K extends keyof M ? (M[K] extends string ? M[K] : K) : K]: O[K];
++} & {};
++
+ export interface ZodObject<
+   /** @ts-ignore Cast variance */
+   out Shape extends core.$ZodShape = core.$ZodLooseShape,
+@@ -1618,6 +1623,17 @@ export interface ZodObject<
+     },
+     Config
+   >;
++
++  /**
++   * Validate input under the original key names and emit output under new key names.
++   * Returns a codec; apply object modifiers (`.strict()`, `.extend()`, ...) before calling `.rename()`.
++   */
++  rename<const M extends { [K in keyof Shape]?: string }>(
++    mapping: M
++  ): ZodCodec<
++    this,
++    ZodCustom<RenameObjectKeys<core.output<this>, M>, RenameObjectKeys<core.output<this>, M>>
++  >;
+ }
+ 
+ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$constructor<ZodObject>(
+@@ -1673,9 +1689,100 @@ export const ZodObject: core.$constructor<ZodObject> = /*@__PURE__*/ core.$const
+     required(...args) {
+       return util.required(ZodNonOptional, this, args[0]);
+     },
++    rename(mapping) {
++      return _renameObject(this as any, mapping as any) as any;
++    },
+   }
+ );
+ 
++function _defineOwn(obj: any, key: PropertyKey, value: unknown): void {
++  Object.defineProperty(obj, key, { value, enumerable: true, writable: true, configurable: true });
++}
++
++function _renameObject(schema: ZodObject, mapping: Record<string, unknown>): ZodCodec<any, any> {
++  const shape = schema._zod.def.shape;
++  const shapeKeys = Object.keys(shape);
++  const shapeKeySet = new Set<string>(shapeKeys);
++  const hasOwn = (obj: any, key: PropertyKey) => Object.prototype.hasOwnProperty.call(obj, key);
++
++  const mappingKeys = mapping !== null && typeof mapping === "object" ? Object.keys(mapping) : [];
++
++  // unknown keys (including entries whose value is undefined)
++  for (const key of mappingKeys) {
++    if (!shapeKeySet.has(key)) {
++      throw new Error(`Unrecognized key: "${key}"`);
++    }
++  }
++
++  // targets
++  const renames = new Map<string, string>();
++  for (const key of mappingKeys) {
++    const target = (mapping as any)[key];
++    if (target === undefined) continue;
++    if (typeof target !== "string" || target === "__proto__") {
++      throw new Error(
++        `Invalid rename target for key "${key}": expected a string other than "__proto__", received ${
++          typeof target === "string" ? JSON.stringify(target) : target === null ? "null" : typeof target
++        }`
++      );
++    }
++    renames.set(key, target);
++  }
++
++  // collisions
++  const targets = new Set<string>();
++  for (const [key, target] of renames) {
++    if (targets.has(target)) {
++      throw new Error(`Invalid rename mapping: rename collision, multiple keys map to "${target}"`);
++    }
++    targets.add(target);
++    if (shapeKeySet.has(target) && !renames.has(target)) {
++      throw new Error(
++        `Invalid rename mapping: rename collision, "${key}" -> "${target}" conflicts with existing key "${target}"`
++      );
++    }
++  }
++
++  const decode = (value: any): any => {
++    if (value === null || typeof value !== "object") return value;
++    const out: any = {};
++    for (const key of shapeKeys) {
++      if (!hasOwn(value, key)) continue;
++      _defineOwn(out, renames.get(key) ?? key, value[key]);
++    }
++    for (const key of Object.keys(value)) {
++      if (shapeKeySet.has(key) || targets.has(key)) continue;
++      _defineOwn(out, key, value[key]);
++    }
++    for (const sym of Object.getOwnPropertySymbols(value)) {
++      if (!Object.prototype.propertyIsEnumerable.call(value, sym)) continue;
++      _defineOwn(out, sym, value[sym]);
++    }
++    return out;
++  };
++
++  const encode = (value: any): any => {
++    if (value === null || typeof value !== "object") return value;
++    const out: any = {};
++    for (const key of shapeKeys) {
++      const src = renames.get(key) ?? key;
++      if (!hasOwn(value, src)) continue;
++      _defineOwn(out, key, value[src]);
++    }
++    for (const key of Object.keys(value)) {
++      if (shapeKeySet.has(key) || targets.has(key)) continue;
++      _defineOwn(out, key, value[key]);
++    }
++    for (const sym of Object.getOwnPropertySymbols(value)) {
++      if (!Object.prototype.propertyIsEnumerable.call(value, sym)) continue;
++      _defineOwn(out, sym, value[sym]);
++    }
++    return out;
++  };
++
++  return codec(schema as any, custom<any>() as any, { decode, encode }) as any;
++}
++
+ export function object<T extends core.$ZodLooseShape = Partial<Record<never, core.SomeType>>>(
+   shape?: T,
+   params?: string | core.$ZodObjectParams

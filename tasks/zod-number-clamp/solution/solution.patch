@@ -1,0 +1,24 @@
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df6..7d5e4853 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -1103,6 +1103,8 @@ export interface _ZodNumber<Internals extends core.$ZodNumberInternals = core.$Z
+ 
+   /** @deprecated In v4 and later, z.number() does not allow infinite values by default. This is a no-op. */
+   finite(params?: unknown): this;
++  /** Moves values outside `[min, max]` to the nearest bound instead of rejecting them. */
++  clamp(min: number, max: number): this;
+ 
+   minValue: number | null;
+   maxValue: number | null;
+@@ -1179,6 +1181,10 @@ export const ZodNumber: core.$constructor<ZodNumber> = /*@__PURE__*/ core.$const
+     finite() {
+       return this;
+     },
++    clamp(min, max) {
++      if (min > max) throw new Error(`Invalid clamp range: min (${min}) is greater than max (${max})`);
++      return this.check(checks.overwrite((v: number) => (v < min ? min : v > max ? max : v)));
++    },
+   }
+ );
+ 

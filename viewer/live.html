@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="10">
+<title>Task Factory: live</title><style>
+:root{color-scheme:dark light}body{margin:0;padding:28px 32px;font:14px/1.5 ui-sans-serif,system-ui,-apple-system,sans-serif;background:#0f1115;color:#e6e8ee}
+h1{font-size:20px;margin:0}.m{color:#9aa3b2;font-size:12px}table{border-collapse:collapse;width:100%;margin-top:18px}
+th,td{padding:10px;border-bottom:1px solid #262b36;text-align:left}th{color:#9aa3b2;font-weight:500;font-size:12px}
+.pill{border:1px solid;border-radius:999px;padding:2px 10px;font-size:12px}.n{font-variant-numeric:tabular-nums}
+.explain{background:#171a21;border:1px solid #262b36;border-left:3px solid #7aa2f7;border-radius:8px;padding:12px 14px;margin:14px 0 8px;max-width:980px;color:#c9cfdb}
+pre{background:#171a21;border:1px solid #262b36;border-radius:8px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin-top:20px}
+</style></head><body><h1>Brahmin Task Factory: live run</h1><div class="m">showing log: finalize-2.log</div>
+<div class="explain"><b>What am I looking at?</b> A machine that writes <i>coding exam questions for AI</i>.
+For each row it (1) invents a new feature for the real <code>zod</code> library, (2) writes the question
+(<code>instruction.md</code>), the answer key (a code patch) and hidden tests, then (3) proves the question is fair:
+with no code written the tests must score <b>0.0</b> (nop), with the answer key they must score <b>1.0</b> (oracle), and
+deliberately broken answers must fail (mutants killed). Rows only become <b>accepted</b> when every check passes.</div>
+<div class="m">run 20261206-122558 · updated 13:54:46 · refreshes every 10 s · target: nop 0.0 and oracle 1.0</div>
+<table><thead><tr><th>Task</th><th>generate</th><th>precheck</th><th>harbor</th><th>mutation</th><th>accepted</th><th>Attempts</th><th>Feature tests</th><th>nop</th><th>oracle</th><th>Mutants killed</th></tr></thead>
+<tbody><tr><td><b>ZodObject.nullableKeys(mask?) — make selected (or all) object properties nullable</b><div class='m'>zod-object-nullable-keys · new_schema_method</div></td><td><span class="pill" style="border-color:#3fb950;color:#3fb950">done</span></td><td><span class="pill" style="border-color:#3fb950;color:#3fb950">done</span></td><td><span class="pill" style="border-color:#d29922;color:#d29922">running</span></td><td><span class="pill" style="border-color:transparent;color:transparent"></span></td><td><span class="pill" style="border-color:transparent;color:transparent"></span></td><td class='n'>1</td><td class='n'>8</td><td class='n'>–</td><td class='n'>–</td><td class='n'>–</td></tr></tbody></table>
+<pre>- `packages/treeshake/bundle-size.test.ts::zod-mini-string stays under 3448 gzipped bytes`
+- `packages/treeshake/default-locale.test.ts::a tree-shaken bundle keeps the default English locale`
+- `packages/treeshake/default-locale.test.ts::an explicitly configured locale still wins in a tree-shaken bundle`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a default import of zod`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a default import of zod/v4`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a named import of zod`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking drops unused locales from a named import of zod/v4`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking keeps the one locale used via zod, and only that one`
+- `packages/treeshake/locale-treeshake.test.ts::locale tree-shaking keeps the one locale used via zod/v4, and only that one`
+- `packages/zod/src/v4/classic/tests/redos.test.ts::no built-in pattern is ReDoS-vulnerable`
+- `packages/zod/src/v4/classic/tests/to-json-schema.test.ts::a registry of records with numeric keys converts in linear time`
+- `packages/zod/src/v4/classic/tests/to-json-schema.test.ts::large registry converts in linear time`
+- `packages/zod/src/v4/core/tests/compile-differential.test.ts::assert mode agrees with the parser and the runtime across generated schemas`
+</pre></body></html>

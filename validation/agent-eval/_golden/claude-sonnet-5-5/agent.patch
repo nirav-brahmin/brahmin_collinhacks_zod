@@ -1,0 +1,59 @@
+diff --git a/packages/zod/src/v4/classic/checks.ts b/packages/zod/src/v4/classic/checks.ts
+index fdc7c6b..faeb838 100644
+--- a/packages/zod/src/v4/classic/checks.ts
++++ b/packages/zod/src/v4/classic/checks.ts
+@@ -29,5 +29,6 @@ export {
+   _toLowerCase as toLowerCase,
+   _toUpperCase as toUpperCase,
+   _slugify as slugify,
++  _collapseWhitespace as collapseWhitespace,
+   type $RefinementCtx as RefinementCtx,
+ } from "../core/index.js";
+diff --git a/packages/zod/src/v4/classic/schemas.ts b/packages/zod/src/v4/classic/schemas.ts
+index 90a05df..203f902 100644
+--- a/packages/zod/src/v4/classic/schemas.ts
++++ b/packages/zod/src/v4/classic/schemas.ts
+@@ -373,6 +373,7 @@ export interface _ZodString<T extends core.$ZodStringInternals<unknown> = core.$
+   toLowerCase(): this;
+   toUpperCase(): this;
+   slugify(): this;
++  collapseWhitespace(): this;
+ }
+ 
+ /** @internal */
+@@ -435,6 +436,9 @@ export const _ZodString: core.$constructor<_ZodString> = /*@__PURE__*/ core.$con
+     slugify() {
+       return this.check(checks.slugify());
+     },
++    collapseWhitespace() {
++      return this.check(checks.collapseWhitespace());
++    },
+   }
+ );
+ 
+diff --git a/packages/zod/src/v4/core/api.ts b/packages/zod/src/v4/core/api.ts
+index 48c26d4..45a365a 100644
+--- a/packages/zod/src/v4/core/api.ts
++++ b/packages/zod/src/v4/core/api.ts
+@@ -1179,6 +1179,11 @@ export function _toUpperCase(): checks.$ZodCheckOverwrite<string> {
+ export function _slugify(): checks.$ZodCheckOverwrite<string> {
+   return _overwrite((input) => util.slugify(input));
+ }
++// collapseWhitespace
++// @__NO_SIDE_EFFECTS__
++export function _collapseWhitespace(): checks.$ZodCheckOverwrite<string> {
++  return _overwrite((input) => input.replace(/\s+/g, " ").trim());
++}
+ 
+ ///////  collections   ///////
+ 
+diff --git a/packages/zod/src/v4/mini/checks.ts b/packages/zod/src/v4/mini/checks.ts
+index a0353f7..7d10c97 100644
+--- a/packages/zod/src/v4/mini/checks.ts
++++ b/packages/zod/src/v4/mini/checks.ts
+@@ -30,4 +30,5 @@ export {
+   _trim as trim,
+   _toLowerCase as toLowerCase,
+   _toUpperCase as toUpperCase,
++  _collapseWhitespace as collapseWhitespace,
+ } from "../core/index.js";

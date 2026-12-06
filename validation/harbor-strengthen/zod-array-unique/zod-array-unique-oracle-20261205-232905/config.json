@@ -1,0 +1,13 @@
+{
+    "job_name": "zod-array-unique-oracle-20261205-232905",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor-strengthen/zod-array-unique",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/runs/strengthen-staged/zod-array-unique"
+        }
+    ]
+}

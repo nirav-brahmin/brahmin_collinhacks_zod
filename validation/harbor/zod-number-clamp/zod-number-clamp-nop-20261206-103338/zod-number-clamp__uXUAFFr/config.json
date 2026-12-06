@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-number-clamp"
+    },
+    "trial_name": "zod-number-clamp__uXUAFFr",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-clamp/zod-number-clamp-nop-20261206-103338",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "eee4727c-bc1b-456e-b1c2-ce0b18168573"
+}

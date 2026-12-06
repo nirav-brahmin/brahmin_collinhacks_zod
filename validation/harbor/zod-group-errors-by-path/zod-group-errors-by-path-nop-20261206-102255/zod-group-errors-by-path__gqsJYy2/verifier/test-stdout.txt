@@ -1,0 +1,21 @@
+vitest exit code: 1
+{
+  "error": null,
+  "p2p_total": 2649,
+  "p2p_failed": 0,
+  "p2p_failed_sample": [],
+  "f2p_total": 8,
+  "f2p_passed": 0,
+  "f2p_failed": [
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::custom mapper is applied to each issue",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::groups messages by path with default message mapper",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::invalid_key and invalid_element issues are not expanded",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::invalid_union issues are not expanded",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::keys keep first-seen order and messages keep issue order",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::paths are formatted as dot-paths",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::prototype-named path segments become own keys without touching prototypes",
+    "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::root-level issues are grouped under the empty-string key"
+  ],
+  "reward": 0.0
+}
+reward: 0.0

@@ -1,0 +1,34 @@
+diff --git a/packages/zod/src/v4/classic/external.ts b/packages/zod/src/v4/classic/external.ts
+index 95ee454a..ee863837 100644
+--- a/packages/zod/src/v4/classic/external.ts
++++ b/packages/zod/src/v4/classic/external.ts
+@@ -23,6 +23,7 @@ export {
+   prettifyError,
+   formatError,
+   flattenError,
++  groupErrorsByPath,
+   TimePrecision,
+   util,
+   NEVER,
+diff --git a/packages/zod/src/v4/core/errors.ts b/packages/zod/src/v4/core/errors.ts
+index 862d0e4d..162cd335 100644
+--- a/packages/zod/src/v4/core/errors.ts
++++ b/packages/zod/src/v4/core/errors.ts
+@@ -544,3 +544,17 @@ export function prettifyError(error: StandardSchemaV1.FailureResult): string {
+   // Convert Map to formatted string
+   return lines.join("\n");
+ }
++
++/** Groups issue messages by their full path, rendered with `toDotPath`. Root-level issues land under `""`. Union, key and element issues are not expanded. */
++export function groupErrorsByPath<T>(error: $ZodError<T>): Record<string, string[]>;
++export function groupErrorsByPath<T, U>(error: $ZodError<T>, mapper: (issue: $ZodIssue) => U): Record<string, U[]>;
++export function groupErrorsByPath<T, U>(
++  error: $ZodError<T>,
++  mapper = (issue: $ZodIssue) => issue.message as U
++): Record<string, U[]> {
++  const result: Record<string, U[]> = {};
++  for (const issue of error.issues) {
++    node<U[]>(result, toDotPath(issue.path), () => []).push(mapper(issue));
++  }
++  return result;
++}

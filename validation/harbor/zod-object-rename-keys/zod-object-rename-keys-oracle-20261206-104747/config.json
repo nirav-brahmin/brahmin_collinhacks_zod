@@ -1,0 +1,13 @@
+{
+    "job_name": "zod-object-rename-keys-oracle-20261206-104747",
+    "jobs_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/devarsh/innodata-task-factory/tasks/zod-object-rename-keys"
+        }
+    ]
+}

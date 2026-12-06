@@ -1,0 +1,22 @@
+{
+  "task": "zod-prettify-error-include-codes",
+  "nop": {
+    "agent": "nop",
+    "reward": 0.0,
+    "exit": 0,
+    "seconds": 135.8,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes/zod-prettify-error-include-codes-nop-20261206-110320",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes/zod-prettify-error-include-codes-nop-20261206-110320/zod-prettify-error-include-codes__6kcLt4N/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-prettify-error-include-codes -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes --job-name zod-prettify-error-include-codes-nop-20261206-110320 --no-delete -y"
+  },
+  "oracle": {
+    "agent": "oracle",
+    "reward": 1.0,
+    "exit": 0,
+    "seconds": 130.0,
+    "job_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes/zod-prettify-error-include-codes-oracle-20261206-110536",
+    "reward_file": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes/zod-prettify-error-include-codes-oracle-20261206-110536/zod-prettify-error-include-codes__oYxrU95/verifier/reward.txt",
+    "command": "/Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-prettify-error-include-codes -a oracle -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-prettify-error-include-codes --job-name zod-prettify-error-include-codes-oracle-20261206-110536 --no-delete -y"
+  },
+  "ok": true
+}

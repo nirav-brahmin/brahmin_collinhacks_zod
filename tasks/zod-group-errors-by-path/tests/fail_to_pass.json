@@ -1,0 +1,10 @@
+[
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::custom mapper is applied to each issue",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::groups messages by path with default message mapper",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::invalid_key and invalid_element issues are not expanded",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::invalid_union issues are not expanded",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::keys keep first-seen order and messages keep issue order",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::paths are formatted as dot-paths",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::prototype-named path segments become own keys without touching prototypes",
+ "packages/zod/src/v4/classic/tests/group-errors-by-path.test.ts::root-level issues are grouped under the empty-string key"
+]

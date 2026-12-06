@@ -1,0 +1,34 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "brahmin/zod-collapse-whitespace"
+version = "1.0.0"
+description = "Add z.string().collapseWhitespace() and z.collapseWhitespace() normalizing whitespace runs."
+authors = [{ name = "Team Brahmin" }]
+keywords = ["zod", "typescript", "feature", "transform_or_coercion_option"]
+
+[metadata]
+repo = "https://github.com/colinhacks/zod"
+base_commit = "e8e206fa33ac5fe7ce20a2beb12d57b1cb3df653"
+base_tag = "v4.5.4"
+license = "MIT"
+category = "transform_or_coercion_option"
+title = "Add collapseWhitespace() to string schemas"
+difficulty = "easy"
+language = "typescript"
+test_runner = "vitest"
+generated_by = "brahmin-innodata-task-factory"
+
+[verifier]
+timeout_sec = 1200.0
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 1800.0
+cpus = 2
+memory_mb = 4096

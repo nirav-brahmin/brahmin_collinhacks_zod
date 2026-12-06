@@ -1,0 +1,93 @@
+import { expect, test } from "vitest";
+import * as z from "zod/v4";
+
+test("rename emits output under new key names with matching types", () => {
+  const schema = z.object({ first_name: z.string(), age: z.number() }).rename({ first_name: "firstName" });
+  const out = schema.parse({ first_name: "a", age: 1 });
+  expect(out).toEqual({ firstName: "a", age: 1 });
+  expect("first_name" in out).toBe(false);
+
+  z.util.assertEqual<z.output<typeof schema>, { firstName: string; age: number }>(true);
+  z.util.assertEqual<z.input<typeof schema>, { first_name: string; age: number }>(true);
+});
+
+test("rename validates input against original key names", () => {
+  const schema = z.object({ first_name: z.string(), age: z.number() }).rename({ first_name: "firstName" });
+  const result = schema.safeParse({ firstName: "a", age: 1 });
+  expect(result.success).toBe(false);
+  const issue = result.error!.issues[0]!;
+  expect(issue.code).toBe("invalid_type");
+  expect(issue.path).toEqual(["first_name"]);
+});
+
+test("rename keeps original key names in strict-mode issues", () => {
+  const schema = z
+    .object({ first_name: z.string(), age: z.number() })
+    .strict()
+    .rename({ first_name: "firstName" });
+  const result = schema.safeParse({ first_name: 5, age: 1, firstName: "a" });
+  expect(result.success).toBe(false);
+  const issues = result.error!.issues;
+  const typeIssue = issues.find((i) => i.code === "invalid_type")!;
+  expect(typeIssue.path).toEqual(["first_name"]);
+  const unrec = issues.find((i) => i.code === "unrecognized_keys")!;
+  expect(unrec.path).toEqual([]);
+  expect((unrec as { keys: string[] }).keys).toEqual(["firstName"]);
+});
+
+test("rename handles optional absent keys and defaults", () => {
+  const schema = z
+    .object({ first_name: z.string().default("anon"), nick_name: z.string().optional() })
+    .rename({ first_name: "firstName", nick_name: "nickName" });
+  const out = schema.parse({});
+  expect(out).toEqual({ firstName: "anon" });
+  expect("nickName" in out).toBe(false);
+  expect(Object.keys(out)).toEqual(["firstName"]);
+  expect(schema.parse({ nick_name: "nn" })).toEqual({ firstName: "anon", nickName: "nn" });
+
+  z.util.assertEqual<z.output<typeof schema>, { firstName: string; nickName?: string | undefined }>(true);
+});
+
+test("rename preserves shape key order", () => {
+  const schema = z
+    .object({ id: z.number(), first_name: z.string(), last: z.string() })
+    .rename({ first_name: "firstName" });
+  const out = schema.parse({ last: "x", first_name: "y", id: 1 });
+  expect(Object.keys(out)).toEqual(["id", "firstName", "last"]);
+});
+
+test("rename throws on unknown keys and collisions at definition time", () => {
+  const base = z.object({ first_name: z.string(), age: z.number() });
+  const bad: Record<string, string> = { nope: "x" };
+  expect(() => base.rename(bad)).toThrow('Unrecognized key: "nope"');
+  expect(() => base.rename({ first_name: "age" })).toThrow("rename collision");
+  expect(() => base.rename({ first_name: "x", age: "x" })).toThrow("rename collision");
+
+  const swapped = z.object({ a: z.string(), b: z.number() }).rename({ a: "b", b: "a" });
+  expect(swapped.parse({ a: "s", b: 1 })).toEqual({ b: "s", a: 1 });
+});
+
+test("rename on loose objects passes unknown keys through and the renamed value wins", () => {
+  const schema = z.looseObject({ first_name: z.string() }).rename({ first_name: "firstName" });
+  const out = schema.parse({ first_name: "a", extra: 1, firstName: "zzz" });
+  expect(out).toEqual({ firstName: "a", extra: 1 });
+});
+
+test("rename supports encoding back to original key names", () => {
+  const schema = z.object({ first_name: z.string(), age: z.number() }).rename({ first_name: "firstName" });
+  expect(z.encode(schema, { firstName: "a", age: 1 })).toEqual({ first_name: "a", age: 1 });
+  expect(z.decode(schema, { first_name: "b", age: 2 })).toEqual({ firstName: "b", age: 2 });
+});
+
+test("rename works with async field refinements", async () => {
+  const schema = z
+    .object({
+      first_name: z.string().refine(async (v) => v.length > 2, "too short"),
+      age: z.number(),
+    })
+    .rename({ first_name: "firstName" });
+  await expect(schema.parseAsync({ first_name: "abc", age: 1 })).resolves.toEqual({ firstName: "abc", age: 1 });
+  const result = await schema.safeParseAsync({ first_name: "a", age: 1 });
+  expect(result.success).toBe(false);
+  expect(result.error!.issues[0]!.path).toEqual(["first_name"]);
+});

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-number-between"
+    },
+    "trial_name": "zod-number-between__FPucfVn",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-number-between/zod-number-between-oracle-20261206-103025",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "9087bafa-2bd4-42ca-8d6b-b8dede90f50f"
+}

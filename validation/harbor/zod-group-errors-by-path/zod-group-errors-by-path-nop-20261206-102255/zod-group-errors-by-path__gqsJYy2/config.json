@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/devarsh/innodata-task-factory/tasks/zod-group-errors-by-path"
+    },
+    "trial_name": "zod-group-errors-by-path__gqsJYy2",
+    "trials_dir": "/Users/devarsh/innodata-task-factory/validation/harbor/zod-group-errors-by-path/zod-group-errors-by-path-nop-20261206-102255",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "badced3b-a597-4dc4-b446-8c23372a03fb"
+}

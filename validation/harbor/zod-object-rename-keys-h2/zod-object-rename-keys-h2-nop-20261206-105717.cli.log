@@ -1,0 +1,31 @@
+$ /Users/devarsh/innodata-task-factory/.venv/bin/harbor run -p /Users/devarsh/innodata-task-factory/tasks/zod-object-rename-keys-h2 -a nop -k 1 -o /Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h2 --job-name zod-object-rename-keys-h2-nop-20261206-105717 --no-delete -y
+
+[exit 0]
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:02:06 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 2m 6s
+Results written to 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h2
+/zod-object-rename-keys-h2-nop-20261206-105717/result.json
+Inspect results by running `harbor view 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h2
+`
+Share results by running `harbor upload 
+/Users/devarsh/innodata-task-factory/validation/harbor/zod-object-rename-keys-h2
+/zod-object-rename-keys-h2-nop-20261206-105717`
+
+
+fatal: bad revision 'HEAD'

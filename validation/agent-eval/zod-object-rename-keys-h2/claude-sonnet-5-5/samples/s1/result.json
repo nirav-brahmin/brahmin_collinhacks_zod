@@ -1,0 +1,19 @@
+{
+  "task": "zod-object-rename-keys-h2",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "isolated": true,
+  "permission_denials": 0,
+  "agent_seconds": 54.1,
+  "patch_lines": 118,
+  "reward": 1.0,
+  "status": "graded",
+  "f2p_passed": 16,
+  "f2p_total": 16,
+  "regressions": 0,
+  "failed_feature_tests": [],
+  "regraded_from": {
+    "reward": 0.0,
+    "note": "agent patch does not build: build failed:\n    1704      \u2502 - \u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7\u00b7continue;\n    1705 1703 \u2502               } else {\n    1706 1704 \u2502                 assign(out, key, value[key]);\n  \n\n./src/v4/classic/schemas.ts:1724:15 lint/correctness/noUnnecessaryContinue  FIXABLE  \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n\n  \u00d7 Unnecessary continue statement\n  "
+  }
+}

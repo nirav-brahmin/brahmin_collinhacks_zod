@@ -1,0 +1,90 @@
+{
+  "task": "zod-object-rename-keys",
+  "mutants": 8,
+  "killed": 8,
+  "invalid_mutants": 0,
+  "killed_by_tests": 5,
+  "kill_rate": 1.0,
+  "results": [
+    {
+      "id": "m1",
+      "operator": "drop-continue",
+      "line": "continue;",
+      "mutated": "// continue removed",
+      "reward": 0.3333,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 6
+    },
+    {
+      "id": "m2",
+      "operator": "negate-strict-eq",
+      "line": "if (typeof key === \"string\") {",
+      "mutated": "if (typeof key !== \"string\") {",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/v4/locales\"   \u2502 ./src/v4/locales/index.ts       \u2551\n   \u2551 \"zod/v4/locales/*\" \u2502 ./src/v4/locales/* (63 matches) \u2551\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Res"
+    },
+    {
+      "id": "m3",
+      "operator": "negate-strict-neq",
+      "line": "if (typeof newKey !== \"string\") throw new Error(`Invalid rename target for key \"${oldKey}\": expected a string`);",
+      "mutated": "if (typeof newKey === \"string\") throw new Error(`Invalid rename target for key \"${oldKey}\": expected a string`);",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 9
+    },
+    {
+      "id": "m4",
+      "operator": "and-to-or",
+      "line": "if (has(shape, newKey) && !has(mapping, newKey)) {",
+      "mutated": "if (has(shape, newKey) || !has(mapping, newKey)) {",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 9
+    },
+    {
+      "id": "m5",
+      "operator": "drop-negation",
+      "line": "if (!has(shape, oldKey)) throw new Error(`Unrecognized key: \"${oldKey}\"`);",
+      "mutated": "if (has(shape, oldKey)) throw new Error(`Unrecognized key: \"${oldKey}\"`);",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 9
+    },
+    {
+      "id": "m6",
+      "operator": "empty-string-literal",
+      "line": "type: \"pipe\",",
+      "mutated": "type: \"\",",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Resolved build paths:\n   \u2554\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2564\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2557\n   \u2551 Location \u2502 Resolved path \u2551\n   \u255f\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2562\n   \u2551 "
+    },
+    {
+      "id": "m7",
+      "operator": "return-early",
+      "line": "return renameKeys(this, mapping as Record<string, string>) as any;",
+      "mutated": "return undefined as any;",
+      "reward": 0.0,
+      "killed": true,
+      "killed_by": "build",
+      "note": "build failed:\n   \u2551 \"zod/v4/locales\"   \u2502 ./src/v4/locales/index.ts       \u2551\n   \u2551 \"zod/v4/locales/*\" \u2502 ./src/v4/locales/* (63 matches) \u2551\n   \u255a\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2567\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u255d\n\u00bb  Res"
+    },
+    {
+      "id": "m8",
+      "operator": "delete-statement",
+      "line": "reverse.set(newKey, oldKey);",
+      "mutated": "(removed)",
+      "reward": 0.6667,
+      "killed": true,
+      "killed_by": "tests",
+      "failing_tests": 3
+    }
+  ]
+}
